@@ -1,0 +1,99 @@
+{
+  "symbols": {},
+  "glue": {
+    "lv_vector_path_append_segments": {"forwards": "binding addition: a path's segments from memory at an address, appended by LVGL's own move, line, quad, cubic and close calls in one call"},
+    "lv_display_t": {
+      "methods": [
+        "pointer",
+        "fromPointer"
+      ]
+    },
+    "lv_obj_t": {
+      "methods": [
+        "pointer",
+        "fromPointer"
+      ]
+    },
+    "lv_event_t": {
+      "methods": [
+        "pointer",
+        "fromPointer"
+      ]
+    },
+    "lv_event_dsc_t": {
+      "methods": [
+        "pointer",
+        "fromPointer"
+      ]
+    },
+    "lv_layer_t": {
+      "methods": [
+        "pointer",
+        "fromPointer"
+      ]
+    },
+    "lv_draw_buf_t": {
+      "methods": [
+        "pointer",
+        "fromPointer"
+      ]
+    },
+    "lv_vector_path_t": {
+      "methods": [
+        "pointer",
+        "fromPointer"
+      ]
+    },
+    "lv_draw_vector_dsc_t": {
+      "methods": [
+        "pointer",
+        "fromPointer"
+      ]
+    }
+  },
+  "helpers": {
+    "marshal": [
+      "phplv_live_ptr",
+      "phplv_grad_stops_in",
+      "phplv_points3_in"
+    ],
+    "translate": []
+  },
+  "sites": {
+    "lvgl-layer-src": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/LayerSrcTest.php"},
+    "lvgl-path-memory": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/PathMemoryTest.php"},
+    "lvgl-null-handle": {
+      "kind": "refusal",
+      "outcome": 1,
+      "probe": "tests/Probes/NullHandleTest.php"
+    },
+    "lvgl-point-count": {
+      "kind": "refusal",
+      "outcome": 1,
+      "probe": "tests/Probes/PointCountTest.php"
+    }
+  },
+  "typemap": {
+    "lv_point_t*": [
+      "array"
+    ],
+    "lv_grad_stop_t*": [
+      "array"
+    ],
+    "lv_color_t*": [
+      "array"
+    ],
+    "lv_opa_t*": [
+      "array"
+    ],
+    "uint8_t*": [
+      "array"
+    ],
+    "float*": [
+      "array"
+    ],
+    "void*": [
+      "int"
+    ]
+  }
+}

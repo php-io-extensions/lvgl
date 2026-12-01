@@ -1,0 +1,653 @@
+#include "draw_dsc.h"
+#include "../stubs/lv_draw_arginfo.h"
+
+zend_class_entry *phplv_ce_lv_layer_t;
+
+PHPLV_HANDLE_METHODS(lv_layer_t)
+
+bool phplv_draw_buf_src_in(zval *obj, const char *name, const void **out)
+{
+	zval tmp;
+	zval *value = zend_read_property(Z_OBJCE_P(obj), Z_OBJ_P(obj), name, strlen(name), false, &tmp);
+
+	if (EG(exception)) {
+		return false;
+	}
+	ZVAL_DEREF(value);
+	/* A draw buffer, or for lv_draw_layer() a layer, is the source in LVGL; null is no source. */
+	*out = Z_TYPE_P(value) == IS_OBJECT ? phplv_handle_ptr(value) : NULL;
+	return true;
+}
+
+void phplv_draw_buf_src_out(zval *obj, const char *name, const void *src)
+{
+	zval value;
+
+	/* The init calls set no source. */
+	(void) src;
+	ZVAL_NULL(&value);
+	phplv_set_zval(obj, name, &value);
+}
+
+bool phplv_points3_in(zval *obj, const char *name, lv_point_precise_t *out)
+{
+	zval tmp, *item;
+	zval *value = zend_read_property(Z_OBJCE_P(obj), Z_OBJ_P(obj), name, strlen(name), false, &tmp);
+	uint32_t n = 0;
+
+	if (EG(exception)) {
+		return false;
+	}
+	ZVAL_DEREF(value);
+	if (Z_TYPE_P(value) != IS_ARRAY || zend_hash_num_elements(Z_ARRVAL_P(value)) != 3) {
+		zend_type_error("%s::$%s must be a list of three lv_point_precise_t", ZSTR_VAL(Z_OBJCE_P(obj)->name), name);
+		return false;
+	}
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(value), item) {
+		ZVAL_DEREF(item);
+		if (Z_TYPE_P(item) != IS_OBJECT || Z_OBJCE_P(item) != phplv_ce_lv_point_precise_t) {
+			zend_type_error("%s::$%s must be a list of three lv_point_precise_t", ZSTR_VAL(Z_OBJCE_P(obj)->name), name);
+			return false;
+		}
+		if (!phplv_point_precise_in(item, &out[n++])) {
+			return false;
+		}
+	} ZEND_HASH_FOREACH_END();
+	return true;
+}
+
+void phplv_points3_out(zval *obj, const char *name, const lv_point_precise_t *in)
+{
+	zval list, point;
+
+	array_init_size(&list, 3);
+	for (int i = 0; i < 3; i++) {
+		phplv_point_precise_new(&point, &in[i]);
+		add_next_index_zval(&list, &point);
+	}
+	phplv_set_zval(obj, name, &list);
+	zval_ptr_dtor(&list);
+}
+
+ZEND_FUNCTION(lv_layer_reset)
+{
+	zval *layer = NULL;
+	lv_layer_t *c_layer = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	c_layer = phplv_handle_ptr(layer);
+	lv_layer_reset(c_layer);
+}
+
+ZEND_FUNCTION(lv_draw_dispatch)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+
+	PHPLV_THORVG_LOCK();
+	lv_draw_dispatch();
+	PHPLV_THORVG_UNLOCK();
+}
+
+ZEND_FUNCTION(lv_draw_wait_for_finish)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+
+	lv_draw_wait_for_finish();
+}
+
+ZEND_FUNCTION(lv_draw_i1_to_argb8888)
+{
+	zend_long buf_i1;
+	zend_long buf_argb8888;
+	zend_long width;
+	zend_long height;
+	zend_long buf_i1_stride;
+	zend_long buf_argb8888_stride;
+	zend_long index0_color;
+	zend_long index1_color;
+
+	ZEND_PARSE_PARAMETERS_START(8, 8)
+		Z_PARAM_LONG(buf_i1)
+		Z_PARAM_LONG(buf_argb8888)
+		Z_PARAM_LONG(width)
+		Z_PARAM_LONG(height)
+		Z_PARAM_LONG(buf_i1_stride)
+		Z_PARAM_LONG(buf_argb8888_stride)
+		Z_PARAM_LONG(index0_color)
+		Z_PARAM_LONG(index1_color)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_i1_to_argb8888((const void *) (uintptr_t) buf_i1, (void *) (uintptr_t) buf_argb8888, (uint32_t) width, (uint32_t) height, (uint32_t) buf_i1_stride, (uint32_t) buf_argb8888_stride, (uint32_t) index0_color, (uint32_t) index1_color);
+}
+
+ZEND_FUNCTION(lv_draw_rgb565_swap)
+{
+	zend_long buf;
+	zend_long buf_size_px;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_LONG(buf)
+		Z_PARAM_LONG(buf_size_px)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_rgb565_swap((void *) (uintptr_t) buf, (uint32_t) buf_size_px);
+}
+
+ZEND_FUNCTION(lv_draw_i1_invert)
+{
+	zend_long buf;
+	zend_long buf_size;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_LONG(buf)
+		Z_PARAM_LONG(buf_size)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_i1_invert((void *) (uintptr_t) buf, (uint32_t) buf_size);
+}
+
+ZEND_FUNCTION(lv_draw_i1_convert_to_vtiled)
+{
+	zend_long buf;
+	zend_long buf_size;
+	zend_long width;
+	zend_long height;
+	zend_long out_buf;
+	zend_long out_buf_size;
+	bool bit_order_lsb;
+
+	ZEND_PARSE_PARAMETERS_START(7, 7)
+		Z_PARAM_LONG(buf)
+		Z_PARAM_LONG(buf_size)
+		Z_PARAM_LONG(width)
+		Z_PARAM_LONG(height)
+		Z_PARAM_LONG(out_buf)
+		Z_PARAM_LONG(out_buf_size)
+		Z_PARAM_BOOL(bit_order_lsb)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_i1_convert_to_vtiled((const void *) (uintptr_t) buf, (uint32_t) buf_size, (uint32_t) width, (uint32_t) height, (void *) (uintptr_t) out_buf, (uint32_t) out_buf_size, bit_order_lsb);
+}
+
+ZEND_FUNCTION(lv_draw_rotate)
+{
+	zend_long src;
+	zend_long dest;
+	zend_long src_width;
+	zend_long src_height;
+	zend_long src_stride;
+	zend_long dest_stride;
+	zend_long rotation;
+	zend_long color_format;
+
+	ZEND_PARSE_PARAMETERS_START(8, 8)
+		Z_PARAM_LONG(src)
+		Z_PARAM_LONG(dest)
+		Z_PARAM_LONG(src_width)
+		Z_PARAM_LONG(src_height)
+		Z_PARAM_LONG(src_stride)
+		Z_PARAM_LONG(dest_stride)
+		Z_PARAM_LONG(rotation)
+		Z_PARAM_LONG(color_format)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_rotate((const void *) (uintptr_t) src, (void *) (uintptr_t) dest, (int32_t) src_width, (int32_t) src_height, (int32_t) src_stride, (int32_t) dest_stride, (lv_display_rotation_t) rotation, (lv_color_format_t) color_format);
+}
+
+ZEND_FUNCTION(lv_draw_rect_dsc_init)
+{
+	zval *dsc;
+	lv_draw_rect_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_rect_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_rect_dsc_init(&c);
+	phplv_draw_rect_dsc_out(dsc, &c);
+}
+
+ZEND_FUNCTION(lv_draw_rect)
+{
+	zval *layer, *dsc, *coords;
+	lv_layer_t *l;
+	lv_draw_rect_dsc_t c;
+	lv_area_t a;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_rect_dsc_t)
+		Z_PARAM_OBJECT_OF_CLASS(coords, phplv_ce_lv_area_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	l = phplv_handle_ptr(layer);
+	/* The C struct starts from LVGL's own init, which sets the fields PHP does not see. */
+	lv_draw_rect_dsc_init(&c);
+	if (!phplv_draw_rect_dsc_in(dsc, &c) || !phplv_area_in(coords, &a)) {
+		RETURN_THROWS();
+	}
+	PHPLV_THORVG_LOCK();
+	lv_draw_rect(l, &c, &a);
+	PHPLV_THORVG_UNLOCK();
+}
+
+ZEND_FUNCTION(lv_draw_fill_dsc_init)
+{
+	zval *dsc;
+	lv_draw_fill_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_fill_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_fill_dsc_init(&c);
+	phplv_draw_fill_dsc_out(dsc, &c);
+}
+
+ZEND_FUNCTION(lv_draw_fill)
+{
+	zval *layer, *dsc, *coords;
+	lv_layer_t *l;
+	lv_draw_fill_dsc_t c;
+	lv_area_t a;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_fill_dsc_t)
+		Z_PARAM_OBJECT_OF_CLASS(coords, phplv_ce_lv_area_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	l = phplv_handle_ptr(layer);
+	/* The C struct starts from LVGL's own init, which sets the fields PHP does not see. */
+	lv_draw_fill_dsc_init(&c);
+	if (!phplv_draw_fill_dsc_in(dsc, &c) || !phplv_area_in(coords, &a)) {
+		RETURN_THROWS();
+	}
+	PHPLV_THORVG_LOCK();
+	lv_draw_fill(l, &c, &a);
+	PHPLV_THORVG_UNLOCK();
+}
+
+ZEND_FUNCTION(lv_draw_border_dsc_init)
+{
+	zval *dsc;
+	lv_draw_border_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_border_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_border_dsc_init(&c);
+	phplv_draw_border_dsc_out(dsc, &c);
+}
+
+ZEND_FUNCTION(lv_draw_border)
+{
+	zval *layer, *dsc, *coords;
+	lv_layer_t *l;
+	lv_draw_border_dsc_t c;
+	lv_area_t a;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_border_dsc_t)
+		Z_PARAM_OBJECT_OF_CLASS(coords, phplv_ce_lv_area_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	l = phplv_handle_ptr(layer);
+	/* The C struct starts from LVGL's own init, which sets the fields PHP does not see. */
+	lv_draw_border_dsc_init(&c);
+	if (!phplv_draw_border_dsc_in(dsc, &c) || !phplv_area_in(coords, &a)) {
+		RETURN_THROWS();
+	}
+	PHPLV_THORVG_LOCK();
+	lv_draw_border(l, &c, &a);
+	PHPLV_THORVG_UNLOCK();
+}
+
+ZEND_FUNCTION(lv_draw_box_shadow_dsc_init)
+{
+	zval *dsc;
+	lv_draw_box_shadow_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_box_shadow_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_box_shadow_dsc_init(&c);
+	phplv_draw_box_shadow_dsc_out(dsc, &c);
+}
+
+ZEND_FUNCTION(lv_draw_box_shadow)
+{
+	zval *layer, *dsc, *coords;
+	lv_layer_t *l;
+	lv_draw_box_shadow_dsc_t c;
+	lv_area_t a;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_box_shadow_dsc_t)
+		Z_PARAM_OBJECT_OF_CLASS(coords, phplv_ce_lv_area_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	l = phplv_handle_ptr(layer);
+	/* The C struct starts from LVGL's own init, which sets the fields PHP does not see. */
+	lv_draw_box_shadow_dsc_init(&c);
+	if (!phplv_draw_box_shadow_dsc_in(dsc, &c) || !phplv_area_in(coords, &a)) {
+		RETURN_THROWS();
+	}
+	PHPLV_THORVG_LOCK();
+	lv_draw_box_shadow(l, &c, &a);
+	PHPLV_THORVG_UNLOCK();
+}
+
+ZEND_FUNCTION(lv_draw_line_dsc_init)
+{
+	zval *dsc;
+	lv_draw_line_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_line_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_line_dsc_init(&c);
+	phplv_draw_line_dsc_out(dsc, &c);
+}
+
+ZEND_FUNCTION(lv_draw_line)
+{
+	zval *layer, *dsc;
+	lv_layer_t *l;
+	lv_draw_line_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_line_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	l = phplv_handle_ptr(layer);
+	/* The C struct starts from LVGL's own init, which sets the fields PHP does not see. */
+	lv_draw_line_dsc_init(&c);
+	if (!phplv_draw_line_dsc_in(dsc, &c)) {
+		RETURN_THROWS();
+	}
+	PHPLV_THORVG_LOCK();
+	lv_draw_line(l, &c);
+	PHPLV_THORVG_UNLOCK();
+}
+
+ZEND_FUNCTION(lv_draw_arc_dsc_init)
+{
+	zval *dsc;
+	lv_draw_arc_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_arc_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_arc_dsc_init(&c);
+	phplv_draw_arc_dsc_out(dsc, &c);
+}
+
+ZEND_FUNCTION(lv_draw_arc)
+{
+	zval *layer, *dsc;
+	lv_layer_t *l;
+	lv_draw_arc_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_arc_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	l = phplv_handle_ptr(layer);
+	/* The C struct starts from LVGL's own init, which sets the fields PHP does not see. */
+	lv_draw_arc_dsc_init(&c);
+	if (!phplv_draw_arc_dsc_in(dsc, &c)) {
+		RETURN_THROWS();
+	}
+	PHPLV_THORVG_LOCK();
+	lv_draw_arc(l, &c);
+	PHPLV_THORVG_UNLOCK();
+}
+
+ZEND_FUNCTION(lv_draw_triangle_dsc_init)
+{
+	zval *draw_dsc;
+	lv_draw_triangle_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(draw_dsc, phplv_ce_lv_draw_triangle_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_triangle_dsc_init(&c);
+	phplv_draw_triangle_dsc_out(draw_dsc, &c);
+}
+
+ZEND_FUNCTION(lv_draw_triangle)
+{
+	zval *layer, *draw_dsc;
+	lv_layer_t *l;
+	lv_draw_triangle_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+		Z_PARAM_OBJECT_OF_CLASS(draw_dsc, phplv_ce_lv_draw_triangle_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	l = phplv_handle_ptr(layer);
+	/* The C struct starts from LVGL's own init, which sets the fields PHP does not see. */
+	lv_draw_triangle_dsc_init(&c);
+	if (!phplv_draw_triangle_dsc_in(draw_dsc, &c)) {
+		RETURN_THROWS();
+	}
+	PHPLV_THORVG_LOCK();
+	lv_draw_triangle(l, &c);
+	PHPLV_THORVG_UNLOCK();
+}
+
+ZEND_FUNCTION(lv_draw_image_dsc_init)
+{
+	zval *dsc;
+	lv_draw_image_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_image_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_image_dsc_init(&c);
+	phplv_draw_image_dsc_out(dsc, &c);
+}
+
+ZEND_FUNCTION(lv_draw_image)
+{
+	zval *layer, *dsc, *coords;
+	lv_layer_t *l;
+	lv_draw_image_dsc_t c;
+	lv_area_t a;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_image_dsc_t)
+		Z_PARAM_OBJECT_OF_CLASS(coords, phplv_ce_lv_area_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	l = phplv_handle_ptr(layer);
+	/* The C struct starts from LVGL's own init, which sets the fields PHP does not see. */
+	lv_draw_image_dsc_init(&c);
+	if (!phplv_draw_image_dsc_in(dsc, &c) || !phplv_area_in(coords, &a)) {
+		RETURN_THROWS();
+	}
+	PHPLV_THORVG_LOCK();
+	lv_draw_image(l, &c, &a);
+	PHPLV_THORVG_UNLOCK();
+}
+
+ZEND_FUNCTION(lv_draw_mask_rect_dsc_init)
+{
+	zval *dsc;
+	lv_draw_mask_rect_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_mask_rect_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_mask_rect_dsc_init(&c);
+	phplv_draw_mask_rect_dsc_out(dsc, &c);
+}
+
+ZEND_FUNCTION(lv_draw_mask_rect)
+{
+	zval *layer, *dsc;
+	lv_layer_t *l;
+	lv_draw_mask_rect_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_mask_rect_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	l = phplv_handle_ptr(layer);
+	/* The C struct starts from LVGL's own init, which sets the fields PHP does not see. */
+	lv_draw_mask_rect_dsc_init(&c);
+	if (!phplv_draw_mask_rect_dsc_in(dsc, &c)) {
+		RETURN_THROWS();
+	}
+	PHPLV_THORVG_LOCK();
+	lv_draw_mask_rect(l, &c);
+	PHPLV_THORVG_UNLOCK();
+}
+
+ZEND_FUNCTION(lv_layer_init)
+{
+	zval *layer, handle;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ZVAL(layer)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_layer_init(phplv_box_owned(&handle, sizeof(lv_layer_t), phplv_ce_lv_layer_t));
+	ZEND_TRY_ASSIGN_REF_TMP(layer, &handle);
+}
+
+ZEND_FUNCTION(lv_draw_layer_create)
+{
+	zval *parent_layer, *area;
+	zend_long color_format;
+	lv_layer_t *parent;
+	lv_area_t a;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(parent_layer, phplv_ce_lv_layer_t)
+		Z_PARAM_LONG(color_format)
+		Z_PARAM_OBJECT_OF_CLASS(area, phplv_ce_lv_area_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	parent = phplv_live_ptr(parent_layer, 1);
+	if (EG(exception) || !phplv_area_in(area, &a)) {
+		RETURN_THROWS();
+	}
+	phplv_box(return_value, lv_draw_layer_create(parent, (lv_color_format_t) color_format, &a), phplv_ce_lv_layer_t);
+}
+
+ZEND_FUNCTION(lv_draw_layer_delete)
+{
+	zval *layer;
+	lv_layer_t *l;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	l = phplv_handle_ptr(layer);
+	lv_draw_layer_delete(l);
+	phplv_release(Z_OBJ_P(layer));
+}
+
+ZEND_FUNCTION(lv_draw_layer)
+{
+	zval *layer, *dsc, *coords;
+	lv_layer_t *l;
+	lv_draw_image_dsc_t c;
+	lv_area_t a;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_image_dsc_t)
+		Z_PARAM_OBJECT_OF_CLASS(coords, phplv_ce_lv_area_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	l = phplv_handle_ptr(layer);
+	lv_draw_image_dsc_init(&c);
+	if (!phplv_draw_image_dsc_in(dsc, &c) || !phplv_area_in(coords, &a)) {
+		RETURN_THROWS();
+	}
+	if (!PHPLV_PROBE_OFF("lvgl-layer-src")) {
+		zval tmp;
+		zval *src = zend_read_property(Z_OBJCE_P(dsc), Z_OBJ_P(dsc), "src", sizeof("src") - 1, false, &tmp);
+
+		ZVAL_DEREF(src);
+		if (Z_TYPE_P(src) != IS_OBJECT || !instanceof_function(Z_OBJCE_P(src), phplv_ce_lv_layer_t)) {
+			zend_argument_value_error(2, "must have an lv_layer_t as its src"); /* binding:lvgl-layer-src */
+			RETURN_THROWS();
+		}
+	}
+	PHPLV_THORVG_LOCK();
+	lv_draw_layer(l, &c, &a);
+	PHPLV_THORVG_UNLOCK();
+}
+
+ZEND_FUNCTION(lv_draw_arc_get_area)
+{
+	zend_long x, y, radius, w;
+	double start_angle, end_angle;
+	bool rounded;
+	zval *area;
+	lv_area_t a;
+
+	ZEND_PARSE_PARAMETERS_START(8, 8)
+		Z_PARAM_LONG(x)
+		Z_PARAM_LONG(y)
+		Z_PARAM_LONG(radius)
+		Z_PARAM_DOUBLE(start_angle)
+		Z_PARAM_DOUBLE(end_angle)
+		Z_PARAM_LONG(w)
+		Z_PARAM_BOOL(rounded)
+		Z_PARAM_OBJECT_OF_CLASS(area, phplv_ce_lv_area_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_arc_get_area((int32_t) x, (int32_t) y, (uint16_t) radius, (lv_value_precise_t) start_angle,
+		(lv_value_precise_t) end_angle, (int32_t) w, rounded, &a);
+	phplv_area_out(area, &a);
+}
+
+void phplv_register_draw(int module_number)
+{
+	phplv_ce_lv_layer_t = register_class_lv_layer_t();
+	phplv_handle_setup(phplv_ce_lv_layer_t);
+	phplv_ce_lv_draw_dsc_base_t = register_class_lv_draw_dsc_base_t();
+	phplv_struct_setup(phplv_ce_lv_draw_dsc_base_t);
+	phplv_ce_lv_draw_rect_dsc_t = register_class_lv_draw_rect_dsc_t();
+	phplv_struct_setup(phplv_ce_lv_draw_rect_dsc_t);
+	phplv_ce_lv_draw_fill_dsc_t = register_class_lv_draw_fill_dsc_t();
+	phplv_struct_setup(phplv_ce_lv_draw_fill_dsc_t);
+	phplv_ce_lv_draw_border_dsc_t = register_class_lv_draw_border_dsc_t();
+	phplv_struct_setup(phplv_ce_lv_draw_border_dsc_t);
+	phplv_ce_lv_draw_box_shadow_dsc_t = register_class_lv_draw_box_shadow_dsc_t();
+	phplv_struct_setup(phplv_ce_lv_draw_box_shadow_dsc_t);
+	phplv_ce_lv_draw_line_dsc_t = register_class_lv_draw_line_dsc_t();
+	phplv_struct_setup(phplv_ce_lv_draw_line_dsc_t);
+	phplv_ce_lv_draw_arc_dsc_t = register_class_lv_draw_arc_dsc_t();
+	phplv_struct_setup(phplv_ce_lv_draw_arc_dsc_t);
+	phplv_ce_lv_draw_triangle_dsc_t = register_class_lv_draw_triangle_dsc_t();
+	phplv_struct_setup(phplv_ce_lv_draw_triangle_dsc_t);
+	phplv_ce_lv_draw_image_dsc_t = register_class_lv_draw_image_dsc_t();
+	phplv_struct_setup(phplv_ce_lv_draw_image_dsc_t);
+	phplv_ce_lv_draw_mask_rect_dsc_t = register_class_lv_draw_mask_rect_dsc_t();
+	phplv_struct_setup(phplv_ce_lv_draw_mask_rect_dsc_t);
+	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);
+}
