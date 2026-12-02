@@ -205,6 +205,39 @@ ZEND_FUNCTION(lv_tick_get)
 	RETURN_LONG(lv_tick_get());
 }
 
+ZEND_FUNCTION(lv_malloc)
+{
+	zend_long size;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(size)
+	ZEND_PARSE_PARAMETERS_END();
+
+	RETURN_LONG((zend_long) (uintptr_t) lv_malloc((size_t) size));
+}
+
+ZEND_FUNCTION(lv_malloc_zeroed)
+{
+	zend_long size;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(size)
+	ZEND_PARSE_PARAMETERS_END();
+
+	RETURN_LONG((zend_long) (uintptr_t) lv_malloc_zeroed((size_t) size));
+}
+
+ZEND_FUNCTION(lv_free)
+{
+	zend_long data;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(data)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_free((void *) (uintptr_t) data);
+}
+
 ZEND_FUNCTION(lv_tick_elaps)
 {
 	zend_long prev_tick;

@@ -6,7 +6,7 @@
 
 
 [![CI](https://img.shields.io/github/actions/workflow/status/php-io-extensions/lvgl/ci.yml?style=flat-square&label=CI)](https://github.com/php-io-extensions/lvgl/actions/workflows/ci.yml)
-[![LVGL API](https://img.shields.io/badge/LVGL_API-63.9%25_%28276%2F432%29-blue?style=flat-square)](SUPPORT.md)
+[![LVGL API](https://img.shields.io/badge/LVGL_API-62.0%25_%28279%2F450%29-blue?style=flat-square)](SUPPORT.md)
 [![Packagist](https://img.shields.io/packagist/v/php-io-extensions/lvgl?style=flat-square)](https://packagist.org/packages/php-io-extensions/lvgl)
 [![PHP](https://img.shields.io/packagist/dependency-v/php-io-extensions/lvgl/php?style=flat-square&label=PHP)](https://packagist.org/packages/php-io-extensions/lvgl)
 [![License](https://img.shields.io/github/license/php-io-extensions/lvgl?style=flat-square)](LICENSE)
@@ -144,7 +144,7 @@ LVGL commit => 80ca777e37a2b176770726a02e07a6fb79ef0b39
 
 ## API
 
-Function, handle, struct, field and constant names are the C names, so [LVGL's documentation](https://docs.lvgl.io/9.6/) is the reference: 285 functions, one of them a binding addition, one stub per group in [`stubs/`](stubs), each declared with its PHP types. [SUPPORT.md](SUPPORT.md) lists every function of the LVGL headers this extension binds from, bound or not; the API badge is computed from it.
+Function, handle, struct, field and constant names are the C names, so [LVGL's documentation](https://docs.lvgl.io/9.6/) is the reference: 288 functions, one of them a binding addition, one stub per group in [`stubs/`](stubs), each declared with its PHP types. [SUPPORT.md](SUPPORT.md) lists every function of the LVGL headers this extension binds from, bound or not; the API badge is computed from it.
 
 | Stub | Functions | What it covers |
 |---|---|---|

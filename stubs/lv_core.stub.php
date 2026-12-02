@@ -48,6 +48,15 @@ function lv_tick_inc(int $tick_period): void {}
 
 function lv_tick_get(): int {}
 
+/** LVGL's allocator: the address of $size bytes, or 0 when LVGL has none. */
+function lv_malloc(int $size): int {}
+
+/** LVGL's allocator: the address of $size zeroed bytes, or 0 when LVGL has none. */
+function lv_malloc_zeroed(int $size): int {}
+
+/** Frees memory at an address lv_malloc() or lv_malloc_zeroed() returned. The address is trusted. */
+function lv_free(int $data): void {}
+
 function lv_tick_elaps(int $prev_tick): int {}
 
 function lv_tick_diff(int $tick, int $prev_tick): int {}

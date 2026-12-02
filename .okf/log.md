@@ -2,6 +2,10 @@
 
 ## 2026-12-01
 
+* **LVGL's allocator**: `lv_malloc`, `lv_malloc_zeroed` and `lv_free` bound (`lv_mem.h`), addresses as integers like every buffer here; `stdlib/lv_mem.h` joins the measured headers (279 of 450). Memory a caller lays a draw buffer over, or hands to an LVGL call by address, comes from LVGL's own heap instead of PHP's. Tested: zeroed memory reads zero through a draw buffer laid over it, a canvas fill reads back, two blocks are distinct.
+* **Linux arm64**: the build runbook states the steps for a Raspberry Pi panel host; `install-debian-trixie.sh` has nothing architecture-specific.
+* **`lv_draw_layer`**: `lv_draw_image_dsc_t::$src` takes an `lv_layer_t` as well as a draw buffer, and `lv_draw_layer` refuses a descriptor without one (site `lvgl-layer-src`): LVGL writes through `src` as a layer (`lv_draw_image.c` 93-94). Probe: SIGSEGV with the refusal off. Probes run under NTS as this runbook says; a ZTS parent leaves a faulting child spinning instead of dying.
+
 * **`LV_INV_BUF_SIZE`** is a constant: the invalid areas a display holds, past which LVGL refreshes the whole screen (`lv_refr.c` 339-341). It is defined only in LVGL's private `lv_display_private.h`, which `src/lvgl.c` includes for it.
 * **Draw buffer fields**: `lv_draw_buf_t::$data` and `$data_size`, read-only, from the struct each time; a caller takes a buffer's start and size from LVGL instead of writing them again (a 1-bit buffer's 8-byte palette included). [structs](architecture/structs.md)
 * **`LV_GRADIENT_MAX_STOPS`** is a constant, the build's value, so a caller reads the limit instead of repeating it.

@@ -17,7 +17,7 @@ sources:
 | Stub | C file | Functions | Classes |
 |---|---|---|---|
 | `lvgl.stub.php` | `src/lvgl.c` | — | — (the C enum constants: `LV_RESULT_*`, `LV_COLOR_FORMAT_*`, `LV_OPA_*`, `LV_DISPLAY_RENDER_MODE_*`, `LV_DISPLAY_ROTATION_*`, `LV_EVENT_*`, `LV_ALIGN_*`, `LV_GRAD_DIR_*`, `LV_GRAD_EXTEND_*`, `LV_BORDER_SIDE_*`, `LV_BLEND_MODE_*`, `LV_BLUR_QUALITY_*`, `LV_IMAGE_FLAGS_*`, `LV_PALETTE_*`, `LV_VECTOR_*`) |
-| `lv_core.stub.php` | `src/core.c` | 40 | `lv_obj_t`, `lv_event_t`, `lv_event_dsc_t` |
+| `lv_core.stub.php` | `src/core.c` | 43 | `lv_obj_t`, `lv_event_t`, `lv_event_dsc_t` |
 | `lv_display.stub.php` | `src/display.c` | 54 | `lv_display_t` |
 | `lv_area.stub.php` | `src/area.c` | 20 | `lv_area_t`, `lv_point_t`, `lv_point_precise_t` |
 | `lv_color.stub.php` | `src/color.c` | 41 | `lv_color_t`, `lv_color32_t`, `lv_color16_t`, `lv_color_hsv_t`, `lv_grad_dsc_t` |

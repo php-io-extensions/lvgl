@@ -21,7 +21,7 @@ const SUPPORT_VERSION = '9.6.0';
 const SUPPORT_HEADERS = [
     'core/lv_init.h', 'tick/lv_tick.h', 'core/lv_timer.h', 'core/lv_refr.h', 'display/lv_display.h',
     'core/lv_area.h', 'core/lv_event.h', 'core/lv_obj_event.h', 'core/lv_matrix.h', 'widgets/lv_canvas.h',
-    'draw/*.h',
+    'draw/*.h', 'stdlib/lv_mem.h',
 ];
 
 /**

@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: cf08e37c9eeb826e2a9f72cae816b22aa0da9d59 */
+ * Stub hash: 7cbe6c23993c88524d95aca079e413d3aa153eab */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_init, 0, 0, IS_VOID, 0)
 ZEND_END_ARG_INFO()
@@ -14,6 +14,16 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_tick_inc, 0, 1, IS_VOID, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_tick_get, 0, 0, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_malloc, 0, 1, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, size, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_lv_malloc_zeroed arginfo_lv_malloc
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_free, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, data, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_tick_elaps, 0, 1, IS_LONG, 0)
@@ -173,6 +183,9 @@ ZEND_FUNCTION(lv_deinit);
 ZEND_FUNCTION(lv_is_initialized);
 ZEND_FUNCTION(lv_tick_inc);
 ZEND_FUNCTION(lv_tick_get);
+ZEND_FUNCTION(lv_malloc);
+ZEND_FUNCTION(lv_malloc_zeroed);
+ZEND_FUNCTION(lv_free);
 ZEND_FUNCTION(lv_tick_elaps);
 ZEND_FUNCTION(lv_tick_diff);
 ZEND_FUNCTION(lv_tick_set_cb);
@@ -224,6 +237,9 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(lv_is_initialized, arginfo_lv_is_initialized)
 	ZEND_FE(lv_tick_inc, arginfo_lv_tick_inc)
 	ZEND_FE(lv_tick_get, arginfo_lv_tick_get)
+	ZEND_FE(lv_malloc, arginfo_lv_malloc)
+	ZEND_FE(lv_malloc_zeroed, arginfo_lv_malloc_zeroed)
+	ZEND_FE(lv_free, arginfo_lv_free)
 	ZEND_FE(lv_tick_elaps, arginfo_lv_tick_elaps)
 	ZEND_FE(lv_tick_diff, arginfo_lv_tick_diff)
 	ZEND_FE(lv_tick_set_cb, arginfo_lv_tick_set_cb)

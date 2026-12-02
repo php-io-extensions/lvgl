@@ -20,6 +20,14 @@ macOS: `bash install-macos.sh` builds in a temp copy for Homebrew `php@8.4` and 
 
 Linux (Debian trixie, Ubuntu 24.04, Raspberry Pi OS): `bash install-debian-trixie.sh` in the checkout. It needs sudo to install the `.so` and the ini files.
 
+Linux arm64 (a Raspberry Pi panel host on 64-bit Raspberry Pi OS or Debian trixie), from a fresh host:
+
+1. `sudo apt install build-essential php8.4-cli php8.4-dev git`. On Raspberry Pi OS Bookworm, PHP 8.4 comes from the sury.org repository; trixie ships it.
+2. Copy the checkout to the host at the commit you were handed (`git clone` from a copy, or `rsync -a --exclude vendor --exclude .git`).
+3. `bash install-debian-trixie.sh` in the checkout. The build compiles LVGL and its ThorVG C++ from `lib/lvgl`: no system library, nothing else to install. Check the exit code and the `Installed` line.
+4. `php --ri lvgl` prints the module, and `php -r 'lv_init(); var_dump(lv_is_initialized());'` prints `bool(true)`.
+5. For the suite on the host: `composer install`, then `XDEBUG_MODE=off php -d memory_limit=128M vendor/bin/pest`.
+
 Probe build: `LVGL_CONFIGURE=--enable-lvgl-probes bash install-macos.sh /opt/homebrew/opt/php@8.4/bin/php`. Run `tests/Probes` (macOS runs the children under libgmalloc) and, after adding a function that takes a handle, `php84 tools/sweep.php --one <name>`; then reinstall the release build. Never ship a probe build.
 
 Tests: `composer install`, then `XDEBUG_MODE=off php84 -d memory_limit=128M vendor/bin/pest` and the same with `zhp`. Gate a commit on the exit code. `php84 scripts/support.php --check` confirms SUPPORT.md and the README badge are current.
