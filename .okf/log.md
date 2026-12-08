@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-05
+
+* **`LV_SCALE_NONE`**: bound via `@cvalue` in `stubs/lvgl.stub.php` (`lv_style.h:48`, 256), the unscaled identity value for `lv_draw_image_dsc_t::$scale_x` and `$scale_y`, so callers read it from LVGL instead of repeating 256. Rebuilt and verified on Homebrew PHP 8.4 NTS and ZTS. [bindings](api/bindings.md)
+
 ## 2026-12-01
 
 * **LVGL's allocator**: `lv_malloc`, `lv_malloc_zeroed` and `lv_free` bound (`lv_mem.h`), addresses as integers like every buffer here; `stdlib/lv_mem.h` joins the measured headers (279 of 450). Memory a caller lays a draw buffer over, or hands to an LVGL call by address, comes from LVGL's own heap instead of PHP's. Tested: zeroed memory reads zero through a draw buffer laid over it, a canvas fill reads back, two blocks are distinct.

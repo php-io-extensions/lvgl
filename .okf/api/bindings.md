@@ -5,7 +5,7 @@ description: Every bound LVGL function, handle, struct and constant group, by th
 resource: stubs/
 tags: [lvgl, api]
 status: draft
-generated: { by: claude/opus-5.5, at: 2026-11-30T23:59:00-05:00 }
+generated: { by: claude/opus-5.5, at: 2026-12-05T11:15:00-05:00 }
 sources:
   - id: stubs
     resource: stubs/
@@ -16,7 +16,7 @@ sources:
 
 | Stub | C file | Functions | Classes |
 |---|---|---|---|
-| `lvgl.stub.php` | `src/lvgl.c` | — | — (the C enum constants: `LV_RESULT_*`, `LV_COLOR_FORMAT_*`, `LV_OPA_*`, `LV_DISPLAY_RENDER_MODE_*`, `LV_DISPLAY_ROTATION_*`, `LV_EVENT_*`, `LV_ALIGN_*`, `LV_GRAD_DIR_*`, `LV_GRAD_EXTEND_*`, `LV_BORDER_SIDE_*`, `LV_BLEND_MODE_*`, `LV_BLUR_QUALITY_*`, `LV_IMAGE_FLAGS_*`, `LV_PALETTE_*`, `LV_VECTOR_*`) |
+| `lvgl.stub.php` | `src/lvgl.c` | — | — (the C enum and macro constants: `LV_RESULT_*`, `LV_COLOR_FORMAT_*`, `LV_OPA_*`, `LV_DISPLAY_RENDER_MODE_*`, `LV_DISPLAY_ROTATION_*`, `LV_EVENT_*`, `LV_ALIGN_*`, `LV_GRAD_DIR_*`, `LV_GRAD_EXTEND_*`, `LV_BORDER_SIDE_*`, `LV_BLEND_MODE_*`, `LV_BLUR_QUALITY_*`, `LV_IMAGE_FLAGS_*`, `LV_PALETTE_*`, `LV_VECTOR_*`, `LV_GRADIENT_MAX_STOPS`, `LV_INV_BUF_SIZE`, `LV_SCALE_NONE`) |
 | `lv_core.stub.php` | `src/core.c` | 43 | `lv_obj_t`, `lv_event_t`, `lv_event_dsc_t` |
 | `lv_display.stub.php` | `src/display.c` | 54 | `lv_display_t` |
 | `lv_area.stub.php` | `src/area.c` | 20 | `lv_area_t`, `lv_point_t`, `lv_point_precise_t` |

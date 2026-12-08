@@ -1265,6 +1265,11 @@ const LV_GRADIENT_MAX_STOPS = UNKNOWN;
 const LV_INV_BUF_SIZE = UNKNOWN;
 /**
  * @var int
+ * @cvalue LV_SCALE_NONE
+ */
+const LV_SCALE_NONE = UNKNOWN;
+/**
+ * @var int
  * @cvalue LV_VECTOR_GRADIENT_SPREAD_PAD
  */
 const LV_VECTOR_GRADIENT_SPREAD_PAD = UNKNOWN;

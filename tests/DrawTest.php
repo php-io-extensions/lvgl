@@ -98,6 +98,9 @@ it('draws a draw buffer as an image', function (): void {
     lv_canvas_fill_bg($srcCanvas, lv_color_hex(0xFFFF00), LV_OPA_COVER);
     $img = new lv_draw_image_dsc_t();
     lv_draw_image_dsc_init($img);
+    expect($img->scale_x)->toBe(LV_SCALE_NONE)
+        ->and($img->scale_y)->toBe(LV_SCALE_NONE)
+        ->and(LV_SCALE_NONE)->toBe(256);
     $img->src = $src;
     drawOn($canvas, static fn (lv_layer_t $l) => lv_draw_image($l, $img, area(4, 4, 11, 11)));
 
