@@ -1,5 +1,11 @@
 # Log
 
+## 2026-12-11
+
+* **Synced fields under the collector**: `gc_collect_cycles()` over an `lv_matrix_t` or `lv_layer_t` held in a cycle ended in `Object was released while assigning to property lv_matrix_t::$m`, or a corrupted heap: the engine's `get_gc` called the class's `get_properties`, whose sync went through PHP's write handler while the collector had lowered the object's refcount. Found by topside-lvgl's thread route, where a worker's collection reached a matrix. The sync now writes the declared slot directly and each class answers `get_gc` without syncing; `lv_layer_t`'s handlers are filled at registration, not on the first object, so two threads making their first layer never race on them. Tested by collecting each in a cycle; Homebrew PHP 8.4 NTS and ZTS. [structs](architecture/structs.md)
+* **`lv_draw_image_dsc_t::$bitmap_mask_src`**: bound as an `lv_draw_buf_t` or `null`, as `$src` is. `lv_draw_layer()` masks a layer with an A8 or L8 buffer centered on it; tested by masking a child layer to its left half. LVGL's mask multiply leaves a covered pixel's alpha at 254. [structs](architecture/structs.md)
+* **`lv_layer_t::$_clip_area`**: the layer struct's `_clip_area`, read from the struct as a new `lv_area_t` and written from an assigned one by the class's own property handlers, as `lv_draw_buf_t::$data` and `lv_matrix_t::$m` are. LVGL copies it into each draw task and vector scissor, so a caller clips its next draws by setting it. A handle holding NULL answers a zero area and refuses assignment (site `lvgl-null-handle`). Probe: SIGSEGV with the refusal off. Verified on Homebrew PHP 8.4 NTS and ZTS. [structs](architecture/structs.md)
+
 ## 2026-12-05
 
 * **`LV_SCALE_NONE`**: bound via `@cvalue` in `stubs/lvgl.stub.php` (`lv_style.h:48`, 256), the unscaled identity value for `lv_draw_image_dsc_t::$scale_x` and `$scale_y`, so callers read it from LVGL instead of repeating 256. Rebuilt and verified on Homebrew PHP 8.4 NTS and ZTS. [bindings](api/bindings.md)

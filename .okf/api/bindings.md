@@ -5,7 +5,7 @@ description: Every bound LVGL function, handle, struct and constant group, by th
 resource: stubs/
 tags: [lvgl, api]
 status: draft
-generated: { by: claude/opus-5.5, at: 2026-12-05T11:15:00-05:00 }
+generated: { by: claude/opus-5.5, at: 2026-12-11T12:00:00-05:00 }
 sources:
   - id: stubs
     resource: stubs/
@@ -21,7 +21,7 @@ sources:
 | `lv_display.stub.php` | `src/display.c` | 54 | `lv_display_t` |
 | `lv_area.stub.php` | `src/area.c` | 20 | `lv_area_t`, `lv_point_t`, `lv_point_precise_t` |
 | `lv_color.stub.php` | `src/color.c` | 41 | `lv_color_t`, `lv_color32_t`, `lv_color16_t`, `lv_color_hsv_t`, `lv_grad_dsc_t` |
-| `lv_draw.stub.php` | `src/draw.c`, `src/draw_dsc.c` | 31 | `lv_layer_t`, `lv_draw_dsc_base_t`, `lv_draw_rect_dsc_t`, `lv_draw_fill_dsc_t`, `lv_draw_border_dsc_t`, `lv_draw_box_shadow_dsc_t`, `lv_draw_line_dsc_t`, `lv_draw_arc_dsc_t`, `lv_draw_triangle_dsc_t`, `lv_draw_image_dsc_t`, `lv_draw_mask_rect_dsc_t` |
+| `lv_draw.stub.php` | `src/draw.c`, `src/draw_dsc.c` | 31 | `lv_layer_t` (its `$_clip_area` field), `lv_draw_dsc_base_t`, `lv_draw_rect_dsc_t`, `lv_draw_fill_dsc_t`, `lv_draw_border_dsc_t`, `lv_draw_box_shadow_dsc_t`, `lv_draw_line_dsc_t`, `lv_draw_arc_dsc_t`, `lv_draw_triangle_dsc_t`, `lv_draw_image_dsc_t`, `lv_draw_mask_rect_dsc_t` |
 | `lv_draw_buf.stub.php` | `src/draw_buf.c` | 19 | `lv_draw_buf_t` |
 | `lv_canvas.stub.php` | `src/canvas.c` | 13 | — |
 | `lv_vector.stub.php` | `src/vector.c` | 67 (one a binding addition, `lv_vector_path_append_segments`) | `lv_fpoint_t`, `lv_grad_stop_t`, `lv_matrix_t`, `lv_vector_path_t`, `lv_draw_vector_dsc_t` |

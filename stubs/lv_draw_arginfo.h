@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 5c3d0343d3ca5128311207ac071f4c492faa6f3f */
+ * Stub hash: 71fbf375687941a497de662cb986db1038f21fbd */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_layer_init, 0, 1, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(1, layer, lv_layer_t, 1)
@@ -256,6 +256,13 @@ static zend_class_entry *register_class_lv_layer_t(void)
 
 	INIT_CLASS_ENTRY(ce, "lv_layer_t", class_lv_layer_t_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property__clip_area_default_value;
+	ZVAL_UNDEF(&property__clip_area_default_value);
+	zend_string *property__clip_area_name = zend_string_init("_clip_area", sizeof("_clip_area") - 1, 1);
+	zend_string *property__clip_area_class_lv_area_t = zend_string_init("lv_area_t", sizeof("lv_area_t")-1, 1);
+	zend_declare_typed_property(class_entry, property__clip_area_name, &property__clip_area_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property__clip_area_class_lv_area_t, 0, 0));
+	zend_string_release(property__clip_area_name);
 
 	return class_entry;
 }
@@ -960,6 +967,13 @@ static zend_class_entry *register_class_lv_draw_image_dsc_t(void)
 	zend_string *property_image_area_class_lv_area_t = zend_string_init("lv_area_t", sizeof("lv_area_t")-1, 1);
 	zend_declare_typed_property(class_entry, property_image_area_name, &property_image_area_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_image_area_class_lv_area_t, 0, 0));
 	zend_string_release(property_image_area_name);
+
+	zval property_bitmap_mask_src_default_value;
+	ZVAL_NULL(&property_bitmap_mask_src_default_value);
+	zend_string *property_bitmap_mask_src_name = zend_string_init("bitmap_mask_src", sizeof("bitmap_mask_src") - 1, 1);
+	zend_string *property_bitmap_mask_src_class_lv_draw_buf_t = zend_string_init("lv_draw_buf_t", sizeof("lv_draw_buf_t")-1, 1);
+	zend_declare_typed_property(class_entry, property_bitmap_mask_src_name, &property_bitmap_mask_src_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bitmap_mask_src_class_lv_draw_buf_t, 0, MAY_BE_NULL));
+	zend_string_release(property_bitmap_mask_src_name);
 
 	return class_entry;
 }

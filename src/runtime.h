@@ -144,6 +144,15 @@ void phplv_set_long(zval *obj, const char *name, zend_long value);
 void phplv_set_double(zval *obj, const char *name, double value);
 void phplv_set_zval(zval *obj, const char *name, zval *value);
 
+/* A declared property the extension brings up to date from its C struct (lv_matrix_t::$m,
+ * lv_layer_t::$_clip_area). The sync stores a copy of value straight into the property's slot: the extension
+ * built the value with the property's type, so PHP's write handler, whose type check holds and drops a
+ * reference to the object, is not needed. The get_gc handler answers the properties as they stand, as
+ * zend_std_get_gc does for a plain object, so a collection never runs the sync: the engine's get_gc calls
+ * get_properties for an object that overrides it, while the object's refcount is lowered for the scan. */
+void phplv_declared_property_sync(zend_object *obj, const char *name, size_t len, zval *value);
+HashTable *phplv_declared_property_get_gc(zend_object *obj, zval **table, int *n);
+
 void phplv_register_core(int module_number);
 void phplv_register_display(int module_number);
 void phplv_register_area(int module_number);

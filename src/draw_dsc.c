@@ -480,6 +480,8 @@ bool phplv_draw_image_dsc_in(zval *obj, lv_draw_image_dsc_t *dsc)
 	if (!phplv_prop_long(obj, "tile", &l)) return false;
 	dsc->tile = l;
 	if ((sub = phplv_prop_object(obj, "image_area", phplv_ce_lv_area_t)) == NULL || !phplv_area_in(sub, &dsc->image_area)) return false;
+	/* A draw buffer starts with the image header an lv_image_dsc_t starts with, so LVGL's decoder opens it as one. */
+	if (!phplv_draw_buf_src_in(obj, "bitmap_mask_src", (const void **) &dsc->bitmap_mask_src)) return false;
 	return true;
 }
 
@@ -513,6 +515,7 @@ void phplv_draw_image_dsc_out(zval *obj, const lv_draw_image_dsc_t *dsc)
 	phplv_area_new(&sub, &dsc->image_area);
 	phplv_set_zval(obj, "image_area", &sub);
 	zval_ptr_dtor(&sub);
+	phplv_draw_buf_src_out(obj, "bitmap_mask_src", dsc->bitmap_mask_src);
 }
 
 zend_class_entry *phplv_ce_lv_draw_mask_rect_dsc_t;

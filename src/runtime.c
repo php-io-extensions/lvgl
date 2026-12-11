@@ -237,6 +237,31 @@ void phplv_set_zval(zval *obj, const char *name, zval *value)
 	zend_update_property(Z_OBJCE_P(obj), Z_OBJ_P(obj), name, strlen(name), value);
 }
 
+void phplv_declared_property_sync(zend_object *obj, const char *name, size_t len, zval *value)
+{
+	zend_property_info *info = zend_hash_str_find_ptr(&obj->ce->properties_info, name, len);
+	zval *slot, old;
+
+	ZEND_ASSERT(info != NULL && IS_VALID_PROPERTY_OFFSET(info->offset));
+	slot = OBJ_PROP(obj, info->offset);
+	ZVAL_COPY_VALUE(&old, slot);
+	ZVAL_COPY(slot, value);
+	Z_PROP_FLAG_P(slot) &= ~IS_PROP_UNINIT;
+	zval_ptr_dtor(&old);
+}
+
+HashTable *phplv_declared_property_get_gc(zend_object *obj, zval **table, int *n)
+{
+	if (obj->properties != NULL) {
+		*table = NULL;
+		*n = 0;
+		return obj->properties;
+	}
+	*table = obj->properties_table;
+	*n = obj->ce->default_properties_count;
+	return NULL;
+}
+
 #ifdef PHPLV_PROBES
 bool phplv_probe_off(const char *id)
 {

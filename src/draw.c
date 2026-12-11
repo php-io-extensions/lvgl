@@ -625,10 +625,95 @@ ZEND_FUNCTION(lv_draw_arc_get_area)
 	phplv_area_out(area, &a);
 }
 
+/* $_clip_area: the struct's field (lv_draw.h, struct _lv_layer_t), the clip LVGL copies into each draw task
+ * (lv_draw.c, lv_draw_add_task) and vector scissor (lv_draw_vector.c) added to the layer. It is read from the
+ * struct each time as a new lv_area_t, never cached, and the declared property is brought up to date from the
+ * struct whenever PHP lists the object's properties. An assigned lv_area_t is checked against the property's
+ * type by PHP, written with no cache slot (a filled slot lets the VM write the declared property directly on the
+ * next assignment and never reach this handler), and copied into the struct. A handle holding NULL answers an
+ * all-zero area, as lv_draw_buf_t's fields answer 0; assigning to it would write through NULL and is refused. */
+static zend_object_handlers phplv_layer_handlers;
+static zend_object *(*phplv_layer_create_handle)(zend_class_entry *ce);
+
+static void phplv_layer_clip_area_out(zend_object *obj, zval *rv)
+{
+	lv_layer_t *layer = phplv_handle_from(obj)->ptr;
+	lv_area_t zero = {0};
+
+	phplv_area_new(rv, layer == NULL ? &zero : &layer->_clip_area);
+}
+
+static zval *phplv_layer_read_property(zend_object *obj, zend_string *name, int type, void **cache_slot, zval *rv)
+{
+	if (zend_string_equals_literal(name, "_clip_area")) {
+		phplv_layer_clip_area_out(obj, rv);
+		return rv;
+	}
+	return zend_std_read_property(obj, name, type, cache_slot, rv);
+}
+
+static zval *phplv_layer_write_property(zend_object *obj, zend_string *name, zval *value, void **cache_slot)
+{
+	if (!zend_string_equals_literal(name, "_clip_area")) {
+		return zend_std_write_property(obj, name, value, cache_slot);
+	}
+
+	lv_layer_t *layer = phplv_handle_from(obj)->ptr;
+
+	if (!PHPLV_PROBE_OFF("lvgl-null-handle") && layer == NULL) {
+		zend_throw_error(NULL, "lv_layer_t::$_clip_area cannot be assigned: the layer holds NULL: LVGL freed it, its callback returned, or it was made from address 0"); /* binding:lvgl-null-handle */
+		return &EG(error_zval);
+	}
+
+	zval *written = zend_std_write_property(obj, name, value, NULL);
+	lv_area_t area;
+
+	if (!EG(exception) && phplv_area_in(value, &area)) {
+		layer->_clip_area = area;
+	}
+	return written;
+}
+
+static zval *phplv_layer_get_property_ptr_ptr(zend_object *obj, zend_string *name, int type, void **cache_slot)
+{
+	if (zend_string_equals_literal(name, "_clip_area")) {
+		return NULL;
+	}
+	return zend_std_get_property_ptr_ptr(obj, name, type, cache_slot);
+}
+
+static HashTable *phplv_layer_get_properties(zend_object *obj)
+{
+	zval area;
+
+	phplv_layer_clip_area_out(obj, &area);
+	phplv_declared_property_sync(obj, "_clip_area", sizeof("_clip_area") - 1, &area);
+	zval_ptr_dtor(&area);
+	return zend_std_get_properties(obj);
+}
+
+/* The handle's own create, with the layer's handlers, which are filled at registration. */
+static zend_object *phplv_layer_create_object(zend_class_entry *ce)
+{
+	zend_object *obj = phplv_layer_create_handle(ce);
+
+	obj->handlers = &phplv_layer_handlers;
+	return obj;
+}
+
 void phplv_register_draw(int module_number)
 {
 	phplv_ce_lv_layer_t = register_class_lv_layer_t();
 	phplv_handle_setup(phplv_ce_lv_layer_t);
+	memcpy(&phplv_layer_handlers, phplv_ce_lv_layer_t->default_object_handlers, sizeof(zend_object_handlers));
+	phplv_layer_handlers.read_property = phplv_layer_read_property;
+	phplv_layer_handlers.write_property = phplv_layer_write_property;
+	phplv_layer_handlers.get_property_ptr_ptr = phplv_layer_get_property_ptr_ptr;
+	phplv_layer_handlers.get_properties = phplv_layer_get_properties;
+	phplv_layer_handlers.get_gc = phplv_declared_property_get_gc;
+	phplv_layer_create_handle = phplv_ce_lv_layer_t->create_object;
+	phplv_ce_lv_layer_t->create_object = phplv_layer_create_object;
+	phplv_ce_lv_layer_t->default_object_handlers = &phplv_layer_handlers;
 	phplv_ce_lv_draw_dsc_base_t = register_class_lv_draw_dsc_base_t();
 	phplv_struct_setup(phplv_ce_lv_draw_dsc_base_t);
 	phplv_ce_lv_draw_rect_dsc_t = register_class_lv_draw_rect_dsc_t();

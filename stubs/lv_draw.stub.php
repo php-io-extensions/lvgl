@@ -7,6 +7,9 @@
  */
 final class lv_layer_t
 {
+    /** The struct's _clip_area: the clip, in absolute coordinates, LVGL copies into each draw task and vector scissor added to the layer. Read as a new lv_area_t from the struct each time; assign a whole lv_area_t to set it. An all-zero area for a handle holding NULL, which cannot be assigned. */
+    public lv_area_t $_clip_area;
+
     private function __construct() {}
 
     public function pointer(): int {}
@@ -172,6 +175,8 @@ final class lv_draw_image_dsc_t
     public int $antialias = 0;
     public int $tile = 0;
     public lv_area_t $image_area;
+    /** An A8 or L8 image that lv_draw_layer() masks the layer with, centered on it: an lv_draw_buf_t (its pointer) or null. */
+    public ?lv_draw_buf_t $bitmap_mask_src = null;
 }
 
 /**

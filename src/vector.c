@@ -73,12 +73,10 @@ static void phplv_matrix_m_out(const lv_matrix_t *matrix, zval *out)
 static void phplv_matrix_sync(zend_object *obj)
 {
 	zval m;
-	zend_string *name = zend_string_init("m", 1, 0);
 
 	phplv_matrix_m_out(phplv_matrix_of(obj), &m);
-	zend_std_write_property(obj, name, &m, NULL);
+	phplv_declared_property_sync(obj, "m", 1, &m);
 	zval_ptr_dtor(&m);
-	zend_string_release(name);
 }
 
 static zval *phplv_matrix_read_property(zend_object *obj, zend_string *name, int type, void **cache_slot, zval *rv)
@@ -1330,6 +1328,7 @@ void phplv_register_vector(int module_number)
 	phplv_matrix_handlers.write_property = phplv_matrix_write_property;
 	phplv_matrix_handlers.get_property_ptr_ptr = phplv_matrix_get_property_ptr_ptr;
 	phplv_matrix_handlers.get_properties = phplv_matrix_get_properties;
+	phplv_matrix_handlers.get_gc = phplv_declared_property_get_gc;
 	phplv_ce_lv_matrix_t->create_object = phplv_matrix_create;
 	phplv_ce_lv_matrix_t->default_object_handlers = &phplv_matrix_handlers;
 	phplv_ce_lv_matrix_t->ce_flags |= ZEND_ACC_NOT_SERIALIZABLE | ZEND_ACC_FINAL;
