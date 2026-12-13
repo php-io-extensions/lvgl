@@ -68,16 +68,9 @@
   "sites": {
     "lvgl-layer-src": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/LayerSrcTest.php"},
     "lvgl-path-memory": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/PathMemoryTest.php"},
-    "lvgl-null-handle": {
-      "kind": "refusal",
-      "outcome": 1,
-      "probe": "tests/Probes/NullHandleTest.php"
-    },
-    "lvgl-point-count": {
-      "kind": "refusal",
-      "outcome": 1,
-      "probe": "tests/Probes/PointCountTest.php"
-    }
+    "lvgl-null-handle": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/NullHandleTest.php"},
+    "lvgl-null-layer-clip": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/NullLayerClipTest.php"},
+    "lvgl-point-count": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/PointCountTest.php"}
   },
   "typemap": {
     "lv_point_t*": [

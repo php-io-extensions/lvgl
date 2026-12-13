@@ -747,8 +747,8 @@ static zval *phplv_layer_write_property(zend_object *obj, zend_string *name, zva
 
 	lv_layer_t *layer = phplv_handle_from(obj)->ptr;
 
-	if (!PHPLV_PROBE_OFF("lvgl-null-handle") && layer == NULL) {
-		zend_throw_error(NULL, "lv_layer_t::$_clip_area cannot be assigned: the layer holds NULL: LVGL freed it, its callback returned, or it was made from address 0"); /* binding:lvgl-null-handle */
+	if (!PHPLV_PROBE_OFF("lvgl-null-layer-clip") && layer == NULL) {
+		zend_throw_error(NULL, "lv_layer_t::$_clip_area cannot be assigned: the layer holds NULL: LVGL freed it, its callback returned, or it was made from address 0"); /* binding:lvgl-null-layer-clip */
 		return &EG(error_zval);
 	}
 
