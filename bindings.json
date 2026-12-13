@@ -49,6 +49,12 @@
         "pointer",
         "fromPointer"
       ]
+    },
+    "lv_image_decoder_dsc_t": {
+      "methods": [
+        "pointer",
+        "fromPointer"
+      ]
     }
   },
   "helpers": {

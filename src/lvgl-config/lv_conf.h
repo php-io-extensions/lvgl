@@ -49,6 +49,13 @@
 #define LV_USE_OBSERVER 0
 #define LV_USE_LOG 0
 
+/* Image files: the POSIX file system as drive 'A', so "A:/abs/path" opens /abs/path, and the libpng and
+ * libjpeg-turbo decoders, which open a file through it and decode the whole image at once. */
+#define LV_USE_FS_POSIX 1
+#define LV_FS_POSIX_LETTER 'A'
+#define LV_USE_LIBPNG 1
+#define LV_USE_LIBJPEG_TURBO 1
+
 #define LV_USE_IMAGE 1
 #define LV_USE_CANVAS 1
 #define LV_USE_ANIMIMG 0

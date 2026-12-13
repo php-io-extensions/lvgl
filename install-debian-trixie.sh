@@ -88,6 +88,10 @@ PHP_VER_ID="$(php -r 'echo PHP_VERSION_ID;')"
 [ "$PHP_VER_ID" -ge 80400 ] || die "PHP >= 8.4 required (found ${PHP_VER_MM})."
 
 command -v c++ >/dev/null 2>&1 || die "c++ not found — install: apt install build-essential"
+command -v pkg-config >/dev/null 2>&1 || die "pkg-config not found — install: apt install pkg-config"
+# LVGL's PNG and JPEG decoders use the system libpng and libjpeg.
+pkg-config --exists 'libpng >= 1.6.0' libjpeg || \
+    die "libpng 1.6+ or libjpeg development files missing — install: apt install libpng-dev libjpeg-dev"
 
 PHP_BIN_REAL="$(php -r 'echo PHP_BINARY;' 2>/dev/null)"
 PHP_BIN_DIR="$(dirname "$PHP_BIN_REAL")"

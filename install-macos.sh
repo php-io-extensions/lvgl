@@ -28,6 +28,9 @@ php_last() {
 }
 
 [[ "$(uname -s)" == "Darwin" ]] || die "This installer targets macOS; on Debian or Raspberry Pi OS use install-debian-trixie.sh."
+command -v pkg-config >/dev/null 2>&1 || die "pkg-config not found — install: brew install pkgconf"
+# LVGL's PNG and JPEG decoders use the system libpng and libjpeg.
+pkg-config --exists 'libpng >= 1.6.0' libjpeg || die "libpng 1.6+ or libjpeg missing — install: brew install libpng jpeg-turbo"
 
 if [[ $# -gt 0 ]]; then
     PHP_BINS=("$@")

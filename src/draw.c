@@ -1,4 +1,5 @@
 #include "draw_dsc.h"
+#include "src/image/lv_image_decoder_private.h"
 #include "../stubs/lv_draw_arginfo.h"
 
 zend_class_entry *phplv_ce_lv_layer_t;
@@ -16,6 +17,32 @@ bool phplv_draw_buf_src_in(zval *obj, const char *name, const void **out)
 	ZVAL_DEREF(value);
 	/* A draw buffer, or for lv_draw_layer() a layer, is the source in LVGL; null is no source. */
 	*out = Z_TYPE_P(value) == IS_OBJECT ? phplv_handle_ptr(value) : NULL;
+	return true;
+}
+
+const void *phplv_image_src_arg(zval *src)
+{
+	zend_string *path;
+
+	if (Z_TYPE_P(src) != IS_STRING) {
+		return phplv_handle_ptr(src);
+	}
+	/* LVGL keeps the pointer in the draw task and reads it after the call returns, so the path is
+	 * an interned copy that lives until the request ends, whatever happens to the PHP string. */
+	path = zend_new_interned_string(zend_string_copy(Z_STR_P(src)));
+	return ZSTR_VAL(path);
+}
+
+bool phplv_image_src_in(zval *obj, const char *name, const void **out)
+{
+	zval tmp;
+	zval *value = zend_read_property(Z_OBJCE_P(obj), Z_OBJ_P(obj), name, strlen(name), false, &tmp);
+
+	if (EG(exception)) {
+		return false;
+	}
+	ZVAL_DEREF(value);
+	*out = Z_TYPE_P(value) == IS_NULL ? NULL : phplv_image_src_arg(value);
 	return true;
 }
 
@@ -450,6 +477,66 @@ ZEND_FUNCTION(lv_draw_triangle)
 	PHPLV_THORVG_UNLOCK();
 }
 
+zend_class_entry *phplv_ce_lv_image_header_t;
+
+ZEND_FUNCTION(lv_image_decoder_get_info)
+{
+	zval *src, *header;
+	lv_image_header_t h;
+	lv_result_t res;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_ZVAL(src)
+		Z_PARAM_OBJECT_OF_CLASS(header, phplv_ce_lv_image_header_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	ZVAL_DEREF(src);
+	memset(&h, 0, sizeof(h));
+	res = lv_image_decoder_get_info(phplv_image_src_arg(src), &h);
+	phplv_set_long(header, "cf", h.cf);
+	phplv_set_long(header, "flags", h.flags);
+	phplv_set_long(header, "w", h.w);
+	phplv_set_long(header, "h", h.h);
+	phplv_set_long(header, "stride", h.stride);
+	RETURN_LONG(res);
+}
+
+zend_class_entry *phplv_ce_lv_image_decoder_dsc_t;
+
+PHPLV_HANDLE_METHODS(lv_image_decoder_dsc_t)
+
+ZEND_FUNCTION(lv_image_decoder_open)
+{
+	zval *dsc, *src, *args, handle;
+	lv_result_t res;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_ZVAL(dsc)
+		Z_PARAM_ZVAL(src)
+		Z_PARAM_ZVAL(args)
+	ZEND_PARSE_PARAMETERS_END();
+
+	(void) args;
+	ZVAL_DEREF(src);
+	res = lv_image_decoder_open(
+		phplv_box_owned(&handle, sizeof(lv_image_decoder_dsc_t), phplv_ce_lv_image_decoder_dsc_t),
+		phplv_image_src_arg(src),
+		NULL);
+	ZEND_TRY_ASSIGN_REF_TMP(dsc, &handle);
+	RETURN_LONG(res);
+}
+
+ZEND_FUNCTION(lv_image_decoder_close)
+{
+	zval *dsc = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(dsc, phplv_ce_lv_image_decoder_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_image_decoder_close(dsc == NULL ? NULL : phplv_handle_ptr(dsc));
+}
+
 ZEND_FUNCTION(lv_draw_image_dsc_init)
 {
 	zval *dsc;
@@ -732,6 +819,10 @@ void phplv_register_draw(int module_number)
 	phplv_struct_setup(phplv_ce_lv_draw_triangle_dsc_t);
 	phplv_ce_lv_draw_image_dsc_t = register_class_lv_draw_image_dsc_t();
 	phplv_struct_setup(phplv_ce_lv_draw_image_dsc_t);
+	phplv_ce_lv_image_header_t = register_class_lv_image_header_t();
+	phplv_struct_setup(phplv_ce_lv_image_header_t);
+	phplv_ce_lv_image_decoder_dsc_t = register_class_lv_image_decoder_dsc_t();
+	phplv_handle_setup(phplv_ce_lv_image_decoder_dsc_t);
 	phplv_ce_lv_draw_mask_rect_dsc_t = register_class_lv_draw_mask_rect_dsc_t();
 	phplv_struct_setup(phplv_ce_lv_draw_mask_rect_dsc_t);
 	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);

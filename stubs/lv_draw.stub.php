@@ -160,7 +160,8 @@ final class lv_draw_triangle_dsc_t
 final class lv_draw_image_dsc_t
 {
     public lv_draw_dsc_base_t $base;
-    public lv_draw_buf_t|lv_layer_t|null $src = null;
+    /** A draw buffer (its pointer), a file path LVGL opens through its file system ("A:/abs/path"), or null. A path is kept as an interned copy until the request ends, since LVGL reads it from the draw task after the call returns. */
+    public lv_draw_buf_t|lv_layer_t|string|null $src = null;
     public int $clip_radius = 0;
     public int $rotation = 0;
     public int $scale_x = 0;
@@ -231,6 +232,40 @@ function lv_draw_arc_get_area(int $x, int $y, int $radius, float $start_angle, f
 function lv_draw_triangle_dsc_init(lv_draw_triangle_dsc_t $draw_dsc): void {}
 
 function lv_draw_triangle(lv_layer_t $layer, lv_draw_triangle_dsc_t $draw_dsc): void {}
+
+/**
+ * lv_image_header_t. lv_image_decoder_get_info() fills every property.
+ */
+final class lv_image_header_t
+{
+    public int $cf = 0;
+    public int $flags = 0;
+    public int $w = 0;
+    public int $h = 0;
+    public int $stride = 0;
+}
+
+/** $src is a draw buffer (its pointer) or a file path LVGL opens through its file system. */
+function lv_image_decoder_get_info(lv_draw_buf_t|string $src, lv_image_header_t $header): int {}
+
+/**
+ * An lv_image_decoder_dsc_t, a decoding session: storage the PHP object owns, which lv_image_decoder_open() fills and lv_image_decoder_close() ends.
+ */
+final class lv_image_decoder_dsc_t
+{
+    private function __construct() {}
+
+    public function pointer(): int {}
+
+    public static function fromPointer(int $pointer): static {}
+}
+
+/**
+ * $dsc receives a new session. $src is a draw buffer (its pointer) or a file path LVGL opens through its file system, kept as an interned copy until the request ends, since the session holds it. $args is NULL: LVGL's default parameters, as lv_image_decoder_args_t is not bound.
+ */
+function lv_image_decoder_open(?lv_image_decoder_dsc_t &$dsc, lv_draw_buf_t|string $src, null $args): int {}
+
+function lv_image_decoder_close(?lv_image_decoder_dsc_t $dsc): void {}
 
 function lv_draw_image_dsc_init(lv_draw_image_dsc_t $dsc): void {}
 

@@ -17,6 +17,10 @@ if test "$PHP_LVGL" != "no"; then
     AC_DEFINE([PHPLV_PROBES], [1], [Kept refusal sites can be turned off through env PHPLV_PROBE_OFF])
   fi
 
+  dnl LVGL's libpng and libjpeg-turbo decoders use the system's libpng and libjpeg. 1.6.0 is the
+  dnl libpng that has png_image_begin_read_from_memory, which lv_libpng.c calls.
+  PKG_CHECK_MODULES([LVGL_DEPS], [libpng >= 1.6.0 libjpeg])
+
   dnl The binding's own C, built with warnings.
   LVGL_GLUE="src/lvgl.c src/runtime.c src/global.c src/core.c src/display.c src/area.c src/color.c src/draw.c src/draw_dsc.c src/draw_buf.c src/canvas.c src/vector.c"
 
@@ -359,7 +363,7 @@ if test "$PHP_LVGL" != "no"; then
 
   PHP_NEW_EXTENSION([lvgl], [$LVGL_GLUE], [$ext_shared],, [-DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DLV_CONF_INCLUDE_SIMPLE -I$ext_srcdir/src/lvgl-config -I$ext_srcdir/lib/lvgl -Wall -Wextra -Wno-unused-parameter])
   dnl $ext_srcdir is known from here on.
-  LVGL_INC="-DLV_CONF_INCLUDE_SIMPLE -I$ext_srcdir/src/lvgl-config -I$ext_srcdir/lib/lvgl"
+  LVGL_INC="-DLV_CONF_INCLUDE_SIMPLE -I$ext_srcdir/src/lvgl-config -I$ext_srcdir/lib/lvgl $LVGL_DEPS_CFLAGS"
   PHP_ADD_BUILD_DIR([$ext_builddir/src])
   for lvgl_src in $LVGL_C $LVGL_CXX; do
     PHP_ADD_BUILD_DIR([$ext_builddir/$(dirname $lvgl_src)])
@@ -378,5 +382,6 @@ if test "$PHP_LVGL" != "no"; then
       PHP_ADD_LIBRARY([m],, [LVGL_SHARED_LIBADD])
       ;;
   esac
+  PHP_EVAL_LIBLINE([$LVGL_DEPS_LIBS], [LVGL_SHARED_LIBADD])
   PHP_SUBST([LVGL_SHARED_LIBADD])
 fi

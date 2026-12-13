@@ -6,6 +6,10 @@
 /* An image source property: a draw buffer handle (its native pointer) or null. */
 bool phplv_draw_buf_src_in(zval *obj, const char *name, const void **out);
 void phplv_draw_buf_src_out(zval *obj, const char *name, const void *src);
+/* lv_draw_image_dsc_t's src: a draw buffer or layer handle, a file path, or null. */
+bool phplv_image_src_in(zval *obj, const char *name, const void **out);
+/* lv_image_decoder_get_info's src argument: a draw buffer handle or a file path. */
+const void *phplv_image_src_arg(zval *src);
 /* The three points of a triangle, as a list of lv_point_precise_t. */
 bool phplv_points3_in(zval *obj, const char *name, lv_point_precise_t *out);
 void phplv_points3_out(zval *obj, const char *name, const lv_point_precise_t *in);

@@ -454,7 +454,7 @@ bool phplv_draw_image_dsc_in(zval *obj, lv_draw_image_dsc_t *dsc)
 	(void) d;
 	(void) sub;
 	if ((sub = phplv_prop_object(obj, "base", phplv_ce_lv_draw_dsc_base_t)) == NULL || !phplv_draw_dsc_base_in(sub, &dsc->base)) return false;
-	if (!phplv_draw_buf_src_in(obj, "src", &dsc->src)) return false;
+	if (!phplv_image_src_in(obj, "src", &dsc->src)) return false;
 	if (!phplv_prop_long(obj, "clip_radius", &l)) return false;
 	dsc->clip_radius = l;
 	if (!phplv_prop_long(obj, "rotation", &l)) return false;

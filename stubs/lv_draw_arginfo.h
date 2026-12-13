@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 71fbf375687941a497de662cb986db1038f21fbd */
+ * Stub hash: f932de5f9ddb2ea5c4121d0bd58408d5c6e4e97b */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_layer_init, 0, 1, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(1, layer, lv_layer_t, 1)
@@ -100,6 +100,21 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_draw_triangle, 0, 2, IS_VOID,
 	ZEND_ARG_OBJ_INFO(0, draw_dsc, lv_draw_triangle_dsc_t, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_image_decoder_get_info, 0, 2, IS_LONG, 0)
+	ZEND_ARG_OBJ_TYPE_MASK(0, src, lv_draw_buf_t, MAY_BE_STRING, NULL)
+	ZEND_ARG_OBJ_INFO(0, header, lv_image_header_t, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_image_decoder_open, 0, 3, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(1, dsc, lv_image_decoder_dsc_t, 1)
+	ZEND_ARG_OBJ_TYPE_MASK(0, src, lv_draw_buf_t, MAY_BE_STRING, NULL)
+	ZEND_ARG_TYPE_INFO(0, args, IS_NULL, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_image_decoder_close, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, dsc, lv_image_decoder_dsc_t, 1)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_draw_image_dsc_init, 0, 1, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, dsc, lv_draw_image_dsc_t, 0)
 ZEND_END_ARG_INFO()
@@ -173,6 +188,12 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_lv_layer_t_fromPointer, 0,
 	ZEND_ARG_TYPE_INFO(0, pointer, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
+#define arginfo_class_lv_image_decoder_dsc_t___construct arginfo_class_lv_layer_t___construct
+
+#define arginfo_class_lv_image_decoder_dsc_t_pointer arginfo_class_lv_layer_t_pointer
+
+#define arginfo_class_lv_image_decoder_dsc_t_fromPointer arginfo_class_lv_layer_t_fromPointer
+
 ZEND_FUNCTION(lv_layer_init);
 ZEND_FUNCTION(lv_layer_reset);
 ZEND_FUNCTION(lv_draw_layer_create);
@@ -194,6 +215,9 @@ ZEND_FUNCTION(lv_draw_arc);
 ZEND_FUNCTION(lv_draw_arc_get_area);
 ZEND_FUNCTION(lv_draw_triangle_dsc_init);
 ZEND_FUNCTION(lv_draw_triangle);
+ZEND_FUNCTION(lv_image_decoder_get_info);
+ZEND_FUNCTION(lv_image_decoder_open);
+ZEND_FUNCTION(lv_image_decoder_close);
 ZEND_FUNCTION(lv_draw_image_dsc_init);
 ZEND_FUNCTION(lv_draw_image);
 ZEND_FUNCTION(lv_draw_layer);
@@ -207,6 +231,9 @@ ZEND_FUNCTION(lv_draw_rotate);
 ZEND_METHOD(lv_layer_t, __construct);
 ZEND_METHOD(lv_layer_t, pointer);
 ZEND_METHOD(lv_layer_t, fromPointer);
+ZEND_METHOD(lv_image_decoder_dsc_t, __construct);
+ZEND_METHOD(lv_image_decoder_dsc_t, pointer);
+ZEND_METHOD(lv_image_decoder_dsc_t, fromPointer);
 
 static const zend_function_entry ext_functions[] = {
 	ZEND_FE(lv_layer_init, arginfo_lv_layer_init)
@@ -230,6 +257,9 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(lv_draw_arc_get_area, arginfo_lv_draw_arc_get_area)
 	ZEND_FE(lv_draw_triangle_dsc_init, arginfo_lv_draw_triangle_dsc_init)
 	ZEND_FE(lv_draw_triangle, arginfo_lv_draw_triangle)
+	ZEND_FE(lv_image_decoder_get_info, arginfo_lv_image_decoder_get_info)
+	ZEND_FE(lv_image_decoder_open, arginfo_lv_image_decoder_open)
+	ZEND_FE(lv_image_decoder_close, arginfo_lv_image_decoder_close)
 	ZEND_FE(lv_draw_image_dsc_init, arginfo_lv_draw_image_dsc_init)
 	ZEND_FE(lv_draw_image, arginfo_lv_draw_image)
 	ZEND_FE(lv_draw_layer, arginfo_lv_draw_layer)
@@ -247,6 +277,13 @@ static const zend_function_entry class_lv_layer_t_methods[] = {
 	ZEND_ME(lv_layer_t, __construct, arginfo_class_lv_layer_t___construct, ZEND_ACC_PRIVATE)
 	ZEND_ME(lv_layer_t, pointer, arginfo_class_lv_layer_t_pointer, ZEND_ACC_PUBLIC)
 	ZEND_ME(lv_layer_t, fromPointer, arginfo_class_lv_layer_t_fromPointer, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_lv_image_decoder_dsc_t_methods[] = {
+	ZEND_ME(lv_image_decoder_dsc_t, __construct, arginfo_class_lv_image_decoder_dsc_t___construct, ZEND_ACC_PRIVATE)
+	ZEND_ME(lv_image_decoder_dsc_t, pointer, arginfo_class_lv_image_decoder_dsc_t_pointer, ZEND_ACC_PUBLIC)
+	ZEND_ME(lv_image_decoder_dsc_t, fromPointer, arginfo_class_lv_image_decoder_dsc_t_fromPointer, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_FE_END
 };
 
@@ -877,7 +914,7 @@ static zend_class_entry *register_class_lv_draw_image_dsc_t(void)
 	property_src_type_list->num_types = 2;
 	property_src_type_list->types[0] = (zend_type) ZEND_TYPE_INIT_CLASS(property_src_class_lv_draw_buf_t, 0, 0);
 	property_src_type_list->types[1] = (zend_type) ZEND_TYPE_INIT_CLASS(property_src_class_lv_layer_t, 0, 0);
-	zend_type property_src_type = ZEND_TYPE_INIT_UNION(property_src_type_list, MAY_BE_NULL);
+	zend_type property_src_type = ZEND_TYPE_INIT_UNION(property_src_type_list, MAY_BE_STRING|MAY_BE_NULL);
 	zend_declare_typed_property(class_entry, property_src_name, &property_src_default_value, ZEND_ACC_PUBLIC, NULL, property_src_type);
 	zend_string_release(property_src_name);
 
@@ -1004,6 +1041,56 @@ static zend_class_entry *register_class_lv_draw_mask_rect_dsc_t(void)
 	zend_string *property_radius_name = zend_string_init("radius", sizeof("radius") - 1, 1);
 	zend_declare_typed_property(class_entry, property_radius_name, &property_radius_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release(property_radius_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_lv_image_header_t(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "lv_image_header_t", NULL);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_cf_default_value;
+	ZVAL_LONG(&property_cf_default_value, 0);
+	zend_string *property_cf_name = zend_string_init("cf", sizeof("cf") - 1, 1);
+	zend_declare_typed_property(class_entry, property_cf_name, &property_cf_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_cf_name);
+
+	zval property_flags_default_value;
+	ZVAL_LONG(&property_flags_default_value, 0);
+	zend_string *property_flags_name = zend_string_init("flags", sizeof("flags") - 1, 1);
+	zend_declare_typed_property(class_entry, property_flags_name, &property_flags_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_flags_name);
+
+	zval property_w_default_value;
+	ZVAL_LONG(&property_w_default_value, 0);
+	zend_string *property_w_name = zend_string_init("w", sizeof("w") - 1, 1);
+	zend_declare_typed_property(class_entry, property_w_name, &property_w_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_w_name);
+
+	zval property_h_default_value;
+	ZVAL_LONG(&property_h_default_value, 0);
+	zend_string *property_h_name = zend_string_init("h", sizeof("h") - 1, 1);
+	zend_declare_typed_property(class_entry, property_h_name, &property_h_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_h_name);
+
+	zval property_stride_default_value;
+	ZVAL_LONG(&property_stride_default_value, 0);
+	zend_string *property_stride_name = zend_string_init("stride", sizeof("stride") - 1, 1);
+	zend_declare_typed_property(class_entry, property_stride_name, &property_stride_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_stride_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_lv_image_decoder_dsc_t(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "lv_image_decoder_dsc_t", class_lv_image_decoder_dsc_t_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 
 	return class_entry;
 }

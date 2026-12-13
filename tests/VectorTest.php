@@ -119,6 +119,24 @@ it('reads and writes the matrix field, the struct LVGL reads', function (): void
     expect($m->m)->toBe([1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
 });
 
+it('is collected in a cycle, and lists its matrix field after being listed once', function (): void {
+    $holder = new stdClass();
+    $holder->matrix = new lv_matrix_t();
+    lv_matrix_identity($holder->matrix);
+    $listed = get_object_vars($holder->matrix)['m'];
+    $holder->self = $holder;
+    unset($holder);
+
+    expect(gc_collect_cycles())->toBeGreaterThanOrEqual(1)
+        ->and($listed)->toBe([1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]);
+
+    $m = new lv_matrix_t();
+    lv_matrix_identity($m);
+    get_object_vars($m);
+    lv_matrix_translate($m, 2.0, 3.0);
+    expect(get_object_vars($m)['m'])->toBe([1.0, 0.0, 2.0, 0.0, 1.0, 3.0, 0.0, 0.0, 1.0]);
+});
+
 it('states how many stops a vector gradient holds, as the module was built', function (): void {
     expect(LV_GRADIENT_MAX_STOPS)->toBe(16);
 });

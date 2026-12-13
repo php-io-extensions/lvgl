@@ -137,3 +137,97 @@ it('converts 1-bit pixels to ARGB8888 between addresses', function (): void {
     expect(pixel($out, 0, 0))->toBe([255, 255, 255, 255])
         ->and(pixel($out, 7, 0))->toBe([0, 0, 0, 255]);
 });
+
+it('reads and writes a layer\'s clip area, the struct field LVGL copies into each vector draw', function (): void {
+    [$canvas, $buffer] = canvas(64, 64);
+    $seen = [];
+
+    drawOn($canvas, static function (lv_layer_t $layer) use (&$seen): void {
+        $clip = static fn (lv_area_t $a): array => [$a->x1, $a->y1, $a->x2, $a->y2];
+        $seen['initial'] = $clip($layer->_clip_area);
+
+        $layer->_clip_area = area(10, 10, 19, 19);
+        $seen['assigned'] = $clip($layer->_clip_area);
+        $seen['fresh'] = $layer->_clip_area !== $layer->_clip_area;
+        $seen['listed'] = $clip(get_object_vars($layer)['_clip_area']);
+
+        $dsc = lv_draw_vector_dsc_create($layer);
+        $path = lv_vector_path_create(LV_VECTOR_PATH_QUALITY_HIGH);
+        lv_vector_path_append_rectangle($path, 0.0, 0.0, 64.0, 64.0, 0.0, 0.0);
+        lv_draw_vector_dsc_set_fill_color($dsc, lv_color_hex(0x00FF00));
+        lv_draw_vector_dsc_add_path($dsc, $path);
+        lv_draw_vector($dsc);
+        lv_vector_path_delete($path);
+        lv_draw_vector_dsc_delete($dsc);
+    });
+
+    expect($seen['initial'])->toBe([0, 0, 63, 63])
+        ->and($seen['assigned'])->toBe([10, 10, 19, 19])
+        ->and($seen['fresh'])->toBeTrue()
+        ->and($seen['listed'])->toBe([10, 10, 19, 19])
+        ->and(pixel($buffer, 15, 15)[1])->toBeGreaterThan(250)
+        ->and(pixel($buffer, 15, 15)[0])->toBe(0)
+        ->and(pixel($buffer, 5, 5))->toBe([0, 0, 0, 255])
+        ->and(pixel($buffer, 25, 25))->toBe([0, 0, 0, 255]);
+});
+
+it('collects a layer held in a cycle after its clip area was listed', function (): void {
+    lv_layer_init($layer);
+    $layer->_clip_area = area(1, 2, 3, 4);
+    $holder = new stdClass();
+    $holder->layer = $layer;
+    $listed = get_object_vars($layer)['_clip_area'];
+    $holder->self = $holder;
+    unset($holder, $layer);
+
+    expect(gc_collect_cycles())->toBeGreaterThanOrEqual(1)
+        ->and([$listed->x1, $listed->y1, $listed->x2, $listed->y2])->toBe([1, 2, 3, 4]);
+});
+
+it('checks an assigned clip area\'s type, and answers a zero clip area for a layer holding NULL that cannot be assigned', function (): void {
+    lv_layer_init($layer);
+    $null = lv_layer_t::fromPointer(0);
+    $area = $null->_clip_area;
+
+    expect(fn () => $layer->_clip_area = new lv_point_t())->toThrow(TypeError::class)
+        ->and([$area->x1, $area->y1, $area->x2, $area->y2])->toBe([0, 0, 0, 0])
+        ->and(fn () => $null->_clip_area = area(0, 0, 1, 1))->toThrow(
+            Error::class,
+            'lv_layer_t::$_clip_area cannot be assigned: the layer holds NULL: LVGL freed it, its callback returned, or it was made from address 0',
+        );
+});
+
+it('masks a layer drawn with lv_draw_layer() with an A8 draw buffer centered on it', function (): void {
+    [$canvas, $buffer] = canvas(32, 32);
+
+    $mask = lv_draw_buf_create(32, 32, LV_COLOR_FORMAT_A8, 0);
+    lv_draw_buf_clear($mask, null);
+    $mask_canvas = lv_canvas_create(lv_screen_active());
+    lv_canvas_set_draw_buf($mask_canvas, $mask);
+    drawOn($mask_canvas, static function (lv_layer_t $layer): void {
+        $fill = new lv_draw_fill_dsc_t();
+        lv_draw_fill_dsc_init($fill);
+        $fill->opa = LV_OPA_COVER;
+        lv_draw_fill($layer, $fill, area(0, 0, 15, 31));
+    });
+
+    drawOn($canvas, static function (lv_layer_t $layer) use ($mask): void {
+        $child = lv_draw_layer_create($layer, LV_COLOR_FORMAT_ARGB8888, area(0, 0, 31, 31));
+        $fill = new lv_draw_fill_dsc_t();
+        lv_draw_fill_dsc_init($fill);
+        $fill->color = lv_color_hex(0xFF0000);
+        $fill->opa = LV_OPA_COVER;
+        lv_draw_fill($child, $fill, area(0, 0, 31, 31));
+
+        $dsc = new lv_draw_image_dsc_t();
+        lv_draw_image_dsc_init($dsc);
+        expect($dsc->bitmap_mask_src)->toBeNull();
+        $dsc->src = $child;
+        $dsc->bitmap_mask_src = $mask;
+        lv_draw_layer($layer, $dsc, area(0, 0, 31, 31));
+    });
+
+    expect(array_slice(pixel($buffer, 8, 16), 0, 3))->toBe([255, 0, 0])
+        ->and(pixel($buffer, 8, 16)[3])->toBeGreaterThan(250)
+        ->and(pixel($buffer, 24, 16))->toBe([0, 0, 0, 255]);
+});

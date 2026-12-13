@@ -5,7 +5,7 @@ description: Release and probe builds on macOS and Linux, the NULL sweep, and th
 resource: install-macos.sh
 tags: [lvgl, build]
 status: draft
-generated: { by: claude/opus-5.5, at: 2026-11-30T23:59:00-05:00 }
+generated: { by: claude/opus-5.5, at: 2026-12-12T12:00:00-05:00 }
 sources:
   - id: mac
     resource: install-macos.sh
@@ -14,7 +14,7 @@ sources:
 
 # Overview
 
-LVGL 9.6.0 and its internal ThorVG are vendored under `lib/lvgl` and compiled into the module: no system library is needed. `config.m4` builds the binding's C with warnings, LVGL's C and ThorVG's C++ with `-w`, and exports `get_module` only (`-exported_symbol` on macOS, `src/lvgl.map` on Linux), so another ThorVG in the process (ext-thorvg's) never takes this one's calls. The ini is `30-lvgl.ini`.
+LVGL 9.6.0 and its internal ThorVG are vendored under `lib/lvgl` and compiled into the module. LVGL's PNG and JPEG decoders link the system's libpng (1.6 or newer) and libjpeg, which `config.m4` finds with pkg-config and both installers check for: `brew install libpng jpeg-turbo` on macOS, `apt install pkg-config libpng-dev libjpeg-dev` on Linux. `config.m4` builds the binding's C with warnings, LVGL's C and ThorVG's C++ with `-w`, and exports `get_module` only (`-exported_symbol` on macOS, `src/lvgl.map` on Linux), so another ThorVG in the process (ext-thorvg's) never takes this one's calls. The ini is `30-lvgl.ini`.
 
 macOS: `bash install-macos.sh` builds in a temp copy for Homebrew `php@8.4` and `php@8.4-zts`, installs, ad-hoc signs and enables the ini. Check its exit code and the two `Installed` lines.[^mac]
 
@@ -22,9 +22,9 @@ Linux (Debian trixie, Ubuntu 24.04, Raspberry Pi OS): `bash install-debian-trixi
 
 Linux arm64 (a Raspberry Pi panel host on 64-bit Raspberry Pi OS or Debian trixie), from a fresh host:
 
-1. `sudo apt install build-essential php8.4-cli php8.4-dev git`. On Raspberry Pi OS Bookworm, PHP 8.4 comes from the sury.org repository; trixie ships it.
+1. `sudo apt install build-essential php8.4-cli php8.4-dev git pkg-config libpng-dev libjpeg-dev`. On Raspberry Pi OS Bookworm, PHP 8.4 comes from the sury.org repository; trixie ships it.
 2. Copy the checkout to the host at the commit you were handed (`git clone` from a copy, or `rsync -a --exclude vendor --exclude .git`).
-3. `bash install-debian-trixie.sh` in the checkout. The build compiles LVGL and its ThorVG C++ from `lib/lvgl`: no system library, nothing else to install. Check the exit code and the `Installed` line.
+3. `bash install-debian-trixie.sh` in the checkout. The build compiles LVGL and its ThorVG C++ from `lib/lvgl` and links the system libpng and libjpeg from step 1. Check the exit code and the `Installed` line.
 4. `php --ri lvgl` prints the module, and `php -r 'lv_init(); var_dump(lv_is_initialized());'` prints `bool(true)`.
 5. For the suite on the host: `composer install`, then `XDEBUG_MODE=off php -d memory_limit=128M vendor/bin/pest`.
 
