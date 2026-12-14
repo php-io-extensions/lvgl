@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: f932de5f9ddb2ea5c4121d0bd58408d5c6e4e97b */
+ * Stub hash: 6bd86fe79d99c5ba201bdad7e5e5549e1b040a02 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_layer_init, 0, 1, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(1, layer, lv_layer_t, 1)
@@ -127,6 +127,16 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_lv_draw_layer arginfo_lv_draw_image
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_draw_label_dsc_init, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, dsc, lv_draw_label_dsc_t, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_draw_label, 0, 3, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, layer, lv_layer_t, 0)
+	ZEND_ARG_OBJ_INFO(0, dsc, lv_draw_label_dsc_t, 0)
+	ZEND_ARG_OBJ_INFO(0, coords, lv_area_t, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_lv_draw_mask_rect_dsc_init, 0, 1, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, dsc, lv_draw_mask_rect_dsc_t, 0)
 ZEND_END_ARG_INFO()
@@ -221,6 +231,8 @@ ZEND_FUNCTION(lv_image_decoder_close);
 ZEND_FUNCTION(lv_draw_image_dsc_init);
 ZEND_FUNCTION(lv_draw_image);
 ZEND_FUNCTION(lv_draw_layer);
+ZEND_FUNCTION(lv_draw_label_dsc_init);
+ZEND_FUNCTION(lv_draw_label);
 ZEND_FUNCTION(lv_draw_mask_rect_dsc_init);
 ZEND_FUNCTION(lv_draw_mask_rect);
 ZEND_FUNCTION(lv_draw_i1_to_argb8888);
@@ -263,6 +275,8 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(lv_draw_image_dsc_init, arginfo_lv_draw_image_dsc_init)
 	ZEND_FE(lv_draw_image, arginfo_lv_draw_image)
 	ZEND_FE(lv_draw_layer, arginfo_lv_draw_layer)
+	ZEND_FE(lv_draw_label_dsc_init, arginfo_lv_draw_label_dsc_init)
+	ZEND_FE(lv_draw_label, arginfo_lv_draw_label)
 	ZEND_FE(lv_draw_mask_rect_dsc_init, arginfo_lv_draw_mask_rect_dsc_init)
 	ZEND_FE(lv_draw_mask_rect, arginfo_lv_draw_mask_rect)
 	ZEND_FE(lv_draw_i1_to_argb8888, arginfo_lv_draw_i1_to_argb8888)
@@ -1011,6 +1025,179 @@ static zend_class_entry *register_class_lv_draw_image_dsc_t(void)
 	zend_string *property_bitmap_mask_src_class_lv_draw_buf_t = zend_string_init("lv_draw_buf_t", sizeof("lv_draw_buf_t")-1, 1);
 	zend_declare_typed_property(class_entry, property_bitmap_mask_src_name, &property_bitmap_mask_src_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bitmap_mask_src_class_lv_draw_buf_t, 0, MAY_BE_NULL));
 	zend_string_release(property_bitmap_mask_src_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_lv_draw_label_dsc_t(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "lv_draw_label_dsc_t", NULL);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_base_default_value;
+	ZVAL_UNDEF(&property_base_default_value);
+	zend_string *property_base_name = zend_string_init("base", sizeof("base") - 1, 1);
+	zend_string *property_base_class_lv_draw_dsc_base_t = zend_string_init("lv_draw_dsc_base_t", sizeof("lv_draw_dsc_base_t")-1, 1);
+	zend_declare_typed_property(class_entry, property_base_name, &property_base_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_base_class_lv_draw_dsc_base_t, 0, 0));
+	zend_string_release(property_base_name);
+
+	zval property_text_default_value;
+	ZVAL_NULL(&property_text_default_value);
+	zend_string *property_text_name = zend_string_init("text", sizeof("text") - 1, 1);
+	zend_declare_typed_property(class_entry, property_text_name, &property_text_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING|MAY_BE_NULL));
+	zend_string_release(property_text_name);
+
+	zval property_text_size_default_value;
+	ZVAL_UNDEF(&property_text_size_default_value);
+	zend_string *property_text_size_name = zend_string_init("text_size", sizeof("text_size") - 1, 1);
+	zend_string *property_text_size_class_lv_point_t = zend_string_init("lv_point_t", sizeof("lv_point_t")-1, 1);
+	zend_declare_typed_property(class_entry, property_text_size_name, &property_text_size_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_text_size_class_lv_point_t, 0, 0));
+	zend_string_release(property_text_size_name);
+
+	zval property_font_default_value;
+	ZVAL_NULL(&property_font_default_value);
+	zend_string *property_font_name = zend_string_init("font", sizeof("font") - 1, 1);
+	zend_string *property_font_class_lv_font_t = zend_string_init("lv_font_t", sizeof("lv_font_t")-1, 1);
+	zend_declare_typed_property(class_entry, property_font_name, &property_font_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_font_class_lv_font_t, 0, MAY_BE_NULL));
+	zend_string_release(property_font_name);
+
+	zval property_color_default_value;
+	ZVAL_UNDEF(&property_color_default_value);
+	zend_string *property_color_name = zend_string_init("color", sizeof("color") - 1, 1);
+	zend_string *property_color_class_lv_color_t = zend_string_init("lv_color_t", sizeof("lv_color_t")-1, 1);
+	zend_declare_typed_property(class_entry, property_color_name, &property_color_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_color_class_lv_color_t, 0, 0));
+	zend_string_release(property_color_name);
+
+	zval property_line_space_default_value;
+	ZVAL_LONG(&property_line_space_default_value, 0);
+	zend_string *property_line_space_name = zend_string_init("line_space", sizeof("line_space") - 1, 1);
+	zend_declare_typed_property(class_entry, property_line_space_name, &property_line_space_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_line_space_name);
+
+	zval property_letter_space_default_value;
+	ZVAL_LONG(&property_letter_space_default_value, 0);
+	zend_string *property_letter_space_name = zend_string_init("letter_space", sizeof("letter_space") - 1, 1);
+	zend_declare_typed_property(class_entry, property_letter_space_name, &property_letter_space_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_letter_space_name);
+
+	zval property_ofs_x_default_value;
+	ZVAL_LONG(&property_ofs_x_default_value, 0);
+	zend_string *property_ofs_x_name = zend_string_init("ofs_x", sizeof("ofs_x") - 1, 1);
+	zend_declare_typed_property(class_entry, property_ofs_x_name, &property_ofs_x_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_ofs_x_name);
+
+	zval property_ofs_y_default_value;
+	ZVAL_LONG(&property_ofs_y_default_value, 0);
+	zend_string *property_ofs_y_name = zend_string_init("ofs_y", sizeof("ofs_y") - 1, 1);
+	zend_declare_typed_property(class_entry, property_ofs_y_name, &property_ofs_y_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_ofs_y_name);
+
+	zval property_rotation_default_value;
+	ZVAL_LONG(&property_rotation_default_value, 0);
+	zend_string *property_rotation_name = zend_string_init("rotation", sizeof("rotation") - 1, 1);
+	zend_declare_typed_property(class_entry, property_rotation_name, &property_rotation_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_rotation_name);
+
+	zval property_sel_start_default_value;
+	ZVAL_LONG(&property_sel_start_default_value, 0);
+	zend_string *property_sel_start_name = zend_string_init("sel_start", sizeof("sel_start") - 1, 1);
+	zend_declare_typed_property(class_entry, property_sel_start_name, &property_sel_start_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_sel_start_name);
+
+	zval property_sel_end_default_value;
+	ZVAL_LONG(&property_sel_end_default_value, 0);
+	zend_string *property_sel_end_name = zend_string_init("sel_end", sizeof("sel_end") - 1, 1);
+	zend_declare_typed_property(class_entry, property_sel_end_name, &property_sel_end_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_sel_end_name);
+
+	zval property_sel_color_default_value;
+	ZVAL_UNDEF(&property_sel_color_default_value);
+	zend_string *property_sel_color_name = zend_string_init("sel_color", sizeof("sel_color") - 1, 1);
+	zend_string *property_sel_color_class_lv_color_t = zend_string_init("lv_color_t", sizeof("lv_color_t")-1, 1);
+	zend_declare_typed_property(class_entry, property_sel_color_name, &property_sel_color_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_sel_color_class_lv_color_t, 0, 0));
+	zend_string_release(property_sel_color_name);
+
+	zval property_sel_bg_color_default_value;
+	ZVAL_UNDEF(&property_sel_bg_color_default_value);
+	zend_string *property_sel_bg_color_name = zend_string_init("sel_bg_color", sizeof("sel_bg_color") - 1, 1);
+	zend_string *property_sel_bg_color_class_lv_color_t = zend_string_init("lv_color_t", sizeof("lv_color_t")-1, 1);
+	zend_declare_typed_property(class_entry, property_sel_bg_color_name, &property_sel_bg_color_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_sel_bg_color_class_lv_color_t, 0, 0));
+	zend_string_release(property_sel_bg_color_name);
+
+	zval property_text_length_default_value;
+	ZVAL_LONG(&property_text_length_default_value, 0);
+	zend_string *property_text_length_name = zend_string_init("text_length", sizeof("text_length") - 1, 1);
+	zend_declare_typed_property(class_entry, property_text_length_name, &property_text_length_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_text_length_name);
+
+	zval property_align_default_value;
+	ZVAL_LONG(&property_align_default_value, 0);
+	zend_string *property_align_name = zend_string_init("align", sizeof("align") - 1, 1);
+	zend_declare_typed_property(class_entry, property_align_name, &property_align_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_align_name);
+
+	zval property_bidi_dir_default_value;
+	ZVAL_LONG(&property_bidi_dir_default_value, 0);
+	zend_string *property_bidi_dir_name = zend_string_init("bidi_dir", sizeof("bidi_dir") - 1, 1);
+	zend_declare_typed_property(class_entry, property_bidi_dir_name, &property_bidi_dir_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_bidi_dir_name);
+
+	zval property_opa_default_value;
+	ZVAL_LONG(&property_opa_default_value, 0);
+	zend_string *property_opa_name = zend_string_init("opa", sizeof("opa") - 1, 1);
+	zend_declare_typed_property(class_entry, property_opa_name, &property_opa_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_opa_name);
+
+	zval property_outline_stroke_opa_default_value;
+	ZVAL_LONG(&property_outline_stroke_opa_default_value, 0);
+	zend_string *property_outline_stroke_opa_name = zend_string_init("outline_stroke_opa", sizeof("outline_stroke_opa") - 1, 1);
+	zend_declare_typed_property(class_entry, property_outline_stroke_opa_name, &property_outline_stroke_opa_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_outline_stroke_opa_name);
+
+	zval property_decor_default_value;
+	ZVAL_LONG(&property_decor_default_value, 0);
+	zend_string *property_decor_name = zend_string_init("decor", sizeof("decor") - 1, 1);
+	zend_declare_typed_property(class_entry, property_decor_name, &property_decor_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_decor_name);
+
+	zval property_flag_default_value;
+	ZVAL_LONG(&property_flag_default_value, 0);
+	zend_string *property_flag_name = zend_string_init("flag", sizeof("flag") - 1, 1);
+	zend_declare_typed_property(class_entry, property_flag_name, &property_flag_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_flag_name);
+
+	zval property_text_local_default_value;
+	ZVAL_LONG(&property_text_local_default_value, 0);
+	zend_string *property_text_local_name = zend_string_init("text_local", sizeof("text_local") - 1, 1);
+	zend_declare_typed_property(class_entry, property_text_local_name, &property_text_local_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_text_local_name);
+
+	zval property_text_static_default_value;
+	ZVAL_LONG(&property_text_static_default_value, 0);
+	zend_string *property_text_static_name = zend_string_init("text_static", sizeof("text_static") - 1, 1);
+	zend_declare_typed_property(class_entry, property_text_static_name, &property_text_static_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_text_static_name);
+
+	zval property_has_bided_default_value;
+	ZVAL_LONG(&property_has_bided_default_value, 0);
+	zend_string *property_has_bided_name = zend_string_init("has_bided", sizeof("has_bided") - 1, 1);
+	zend_declare_typed_property(class_entry, property_has_bided_name, &property_has_bided_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_has_bided_name);
+
+	zval property_outline_stroke_color_default_value;
+	ZVAL_UNDEF(&property_outline_stroke_color_default_value);
+	zend_string *property_outline_stroke_color_name = zend_string_init("outline_stroke_color", sizeof("outline_stroke_color") - 1, 1);
+	zend_string *property_outline_stroke_color_class_lv_color_t = zend_string_init("lv_color_t", sizeof("lv_color_t")-1, 1);
+	zend_declare_typed_property(class_entry, property_outline_stroke_color_name, &property_outline_stroke_color_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_outline_stroke_color_class_lv_color_t, 0, 0));
+	zend_string_release(property_outline_stroke_color_name);
+
+	zval property_outline_stroke_width_default_value;
+	ZVAL_LONG(&property_outline_stroke_width_default_value, 0);
+	zend_string *property_outline_stroke_width_name = zend_string_init("outline_stroke_width", sizeof("outline_stroke_width") - 1, 1);
+	zend_declare_typed_property(class_entry, property_outline_stroke_width_name, &property_outline_stroke_width_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_outline_stroke_width_name);
 
 	return class_entry;
 }

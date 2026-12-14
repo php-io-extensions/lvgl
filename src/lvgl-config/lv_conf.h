@@ -2,7 +2,7 @@
  * The LVGL 9.6.0 configuration this extension builds. LVGL reads it through LV_CONF_INCLUDE_SIMPLE;
  * every option not set here keeps lv_conf_internal.h's default. Only the parts the extension binds are
  * built: the core, displays, the software renderer with LVGL's internal ThorVG for vector graphics, draw
- * buffers, images, and the canvas widget.
+ * buffers, images, the canvas widget, and fonts opened from files by LVGL's FreeType and TinyTTF loaders.
  */
 #ifndef LV_CONF_H
 #define LV_CONF_H
@@ -40,6 +40,15 @@
 
 #define LV_FONT_MONTSERRAT_14 1
 #define LV_FONT_DEFAULT &lv_font_montserrat_14
+
+/* Fonts from files, by LVGL's two loaders. FreeType: the system's FreeType, found by pkg-config, which
+ * lv_init() starts and lv_deinit() stops; LVGL's own file access for it (LV_FREETYPE_USE_LVGL_PORT) stays
+ * off, so FreeType opens its files itself and no FreeType function is replaced. TinyTTF: LVGL's copy of
+ * stb_truetype, compiled static into lv_tiny_ttf.c, reading a file through the POSIX file system or a font
+ * held in memory. */
+#define LV_USE_FREETYPE 1
+#define LV_USE_TINY_TTF 1
+#define LV_TINY_TTF_FILE_SUPPORT 1
 
 #define LV_USE_THEME_DEFAULT 0
 #define LV_USE_THEME_SIMPLE 0

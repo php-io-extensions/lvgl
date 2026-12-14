@@ -5,7 +5,7 @@ description: One PHP object per native pointer and class, released when LVGL fre
 resource: src/runtime.c
 tags: [lvgl, zend, lifetime]
 status: draft
-generated: { by: claude/opus-5.5, at: 2026-12-11T12:00:00-05:00 }
+generated: { by: claude/opus-5.5, at: 2026-12-13T13:00:00-05:00 }
 sources:
   - id: runtime
     resource: src/runtime.h
@@ -23,7 +23,7 @@ A handle is `phplv_handle { void *ptr; void *own; zend_object std; }`. `ptr` is 
 
 **Release.** A handle is released (pointer cleared, entry dropped) when LVGL frees what it holds:
 
-- `lv_display_delete`, `lv_draw_buf_destroy` of a buffer LVGL allocated (one `lv_draw_buf_init` made is left as LVGL leaves it), `lv_draw_layer_delete`, `lv_vector_path_delete`, `lv_draw_vector_dsc_delete`, `lv_obj_remove_event_dsc` and `lv_display_remove_event`.
+- `lv_display_delete`, `lv_draw_buf_destroy` of a buffer LVGL allocated (one `lv_draw_buf_init` made is left as LVGL leaves it), `lv_draw_layer_delete`, `lv_vector_path_delete`, `lv_draw_vector_dsc_delete`, `lv_freetype_font_delete`, `lv_tiny_ttf_destroy`, `lv_obj_remove_event_dsc` and `lv_display_remove_event`. A font LVGL holds itself (`lv_font_get_default()`, a label descriptor's font after its init call) is never released.
 - An object's `LV_EVENT_DELETE`. The first time an object is boxed, `phplv_box_obj` adds the extension's watch (`phplv_obj_deleted`) to it, and every `lv_obj_add_event_cb` moves the watch back to the end, so it runs after every callback PHP added. It frees the PHP values of the object's event descriptors and releases the object's and the descriptors' handles. Deleting a parent, cleaning it, or deleting a display deletes children, which each run their watch.[^core]
 - The end of the callback that handed it: `phplv_box_scoped` keeps the `lv_event_t` and an event's `lv_layer_t`, and `phplv_scope_end` releases them when the trampoline returns.
 - `lv_deinit` and request shutdown (`phplv_teardown`): displays are deleted one by one, their callables freed after LVGL's last event, then LVGL is deinitialized without calling PHP, and every handle left but those owning a struct holds NULL.[^core]

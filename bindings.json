@@ -55,6 +55,12 @@
         "pointer",
         "fromPointer"
       ]
+    },
+    "lv_font_t": {
+      "methods": [
+        "pointer",
+        "fromPointer"
+      ]
     }
   },
   "helpers": {

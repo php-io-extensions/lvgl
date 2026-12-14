@@ -169,7 +169,7 @@ function lvChild(string $code, ?string $siteOff = null): array
     $env = getenv();
     unset($env['PHPLV_PROBE_OFF'], $env['DYLD_INSERT_LIBRARIES'], $env['USE_ZEND_ALLOC']);
     $env['XDEBUG_MODE'] = 'off';
-    if ($siteOff !== null) {
+    if (!is_null($siteOff)) {
         $env['PHPLV_PROBE_OFF'] = $siteOff;
     }
     if (PHP_OS_FAMILY === 'Darwin') {
@@ -184,9 +184,12 @@ function lvChild(string $code, ?string $siteOff = null): array
     $stderr = (string) stream_get_contents($pipes[2]);
     fclose($pipes[1]);
     fclose($pipes[2]);
-    do {
+    $status = proc_get_status($process);
+
+    while ($status['running']) {
+        usleep(10_000);
         $status = proc_get_status($process);
-    } while ($status['running'] && usleep(10_000) === null);
+    }
     proc_close($process);
     @unlink($base);
     @unlink($file);

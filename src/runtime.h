@@ -101,6 +101,7 @@ extern zend_class_entry *phplv_ce_lv_event_t;
 extern zend_class_entry *phplv_ce_lv_event_dsc_t;
 extern zend_class_entry *phplv_ce_lv_layer_t;
 extern zend_class_entry *phplv_ce_lv_draw_buf_t;
+extern zend_class_entry *phplv_ce_lv_font_t;
 
 /* Struct classes. */
 extern zend_class_entry *phplv_ce_lv_area_t;
@@ -161,6 +162,7 @@ void phplv_register_draw(int module_number);
 void phplv_register_draw_buf(int module_number);
 void phplv_register_canvas(int module_number);
 void phplv_register_vector(int module_number);
+void phplv_register_font(int module_number);
 
 /* The C callbacks the extension hands LVGL. */
 void phplv_flush_trampoline(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map);

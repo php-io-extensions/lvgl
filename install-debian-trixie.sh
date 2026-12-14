@@ -89,9 +89,9 @@ PHP_VER_ID="$(php -r 'echo PHP_VERSION_ID;')"
 
 command -v c++ >/dev/null 2>&1 || die "c++ not found — install: apt install build-essential"
 command -v pkg-config >/dev/null 2>&1 || die "pkg-config not found — install: apt install pkg-config"
-# LVGL's PNG and JPEG decoders use the system libpng and libjpeg.
-pkg-config --exists 'libpng >= 1.6.0' libjpeg || \
-    die "libpng 1.6+ or libjpeg development files missing — install: apt install libpng-dev libjpeg-dev"
+# LVGL's PNG and JPEG decoders use the system libpng and libjpeg, and its FreeType font loader the system FreeType.
+pkg-config --exists 'libpng >= 1.6.0' libjpeg freetype2 || \
+    die "libpng 1.6+, libjpeg or FreeType development files missing — install: apt install libpng-dev libjpeg-dev libfreetype-dev"
 
 PHP_BIN_REAL="$(php -r 'echo PHP_BINARY;' 2>/dev/null)"
 PHP_BIN_DIR="$(dirname "$PHP_BIN_REAL")"
@@ -162,7 +162,7 @@ if ! "$PHP_BIN_REAL" build/gen_stub.php stubs >>"$LOG_FILE" 2>&1; then
     show_failure_logs
     die "gen_stub.php failed. See ${LOG_FILE}."
 fi
-# LVGL 9.6.0 is vendored under lib/ and compiled into the module: no system library is needed.
+# LVGL 9.6.0 is vendored under lib/ and compiled into the module; it links the system libpng, libjpeg and FreeType checked above.
 if ! ./configure --enable-lvgl ${LVGL_CONFIGURE:-} "--with-php-config=${RESOLVED_PHP_CONFIG}" >>"$LOG_FILE" 2>&1; then
     show_failure_logs
     die "configure failed. See ${LOG_FILE}."

@@ -58,6 +58,7 @@ PHP_MINIT_FUNCTION(lvgl)
 	phplv_register_draw_buf(module_number);
 	phplv_register_canvas(module_number);
 	phplv_register_vector(module_number);
+	phplv_register_font(module_number);
 
 	return SUCCESS;
 }

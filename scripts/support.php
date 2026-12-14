@@ -12,8 +12,8 @@ declare(strict_types=1);
  * The headers are the vendored ones under lib/lvgl/include/lvgl. The measured headers are the ones this
  * extension binds from: the core's start, tick, timer and refresh; displays; areas; events; every draw
  * header (colors, layers, the draw descriptors and calls, draw buffers, gradients, vectors, snapshots);
- * lv_matrix.h; and the canvas widget. The other widgets, themes, input, file systems, fonts, drivers and
- * 3D are not measured. A member is a declaration `<type> lv_name(...);` that is not static inline.
+ * lv_matrix.h; the canvas widget; and fonts: lv_font.h, the FreeType and TinyTTF loaders, and lv_text.h.
+ * Nothing else is measured. A member is a declaration `<type> lv_name(...);` that is not static inline.
  */
 
 const SUPPORT_LABEL = 'LVGL API';
@@ -21,7 +21,7 @@ const SUPPORT_VERSION = '9.6.0';
 const SUPPORT_HEADERS = [
     'core/lv_init.h', 'tick/lv_tick.h', 'core/lv_timer.h', 'core/lv_refr.h', 'display/lv_display.h',
     'core/lv_area.h', 'core/lv_event.h', 'core/lv_obj_event.h', 'core/lv_matrix.h', 'widgets/lv_canvas.h',
-    'draw/*.h', 'stdlib/lv_mem.h',
+    'draw/*.h', 'stdlib/lv_mem.h', 'font/lv_font.h', 'font/lv_freetype.h', 'font/lv_tiny_ttf.h', 'font/lv_text.h',
 ];
 
 /**

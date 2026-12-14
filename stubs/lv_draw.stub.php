@@ -181,6 +181,40 @@ final class lv_draw_image_dsc_t
 }
 
 /**
+ * lv_draw_label_dsc_t. The init call fills every property; a draw call copies them into a C struct made by the same init call. hint is LVGL's and is not read.
+ */
+final class lv_draw_label_dsc_t
+{
+    public lv_draw_dsc_base_t $base;
+    /** The text, read as LVGL reads it: with $text_local 1, lv_draw_label() copies it into the draw task; with $text_local 0, LVGL keeps the pointer and reads it after the call returns, so it is handed over as an interned copy that lives until the request ends. */
+    public ?string $text = null;
+    public lv_point_t $text_size;
+    public ?lv_font_t $font = null;
+    public lv_color_t $color;
+    public int $line_space = 0;
+    public int $letter_space = 0;
+    public int $ofs_x = 0;
+    public int $ofs_y = 0;
+    public int $rotation = 0;
+    public int $sel_start = 0;
+    public int $sel_end = 0;
+    public lv_color_t $sel_color;
+    public lv_color_t $sel_bg_color;
+    public int $text_length = 0;
+    public int $align = 0;
+    public int $bidi_dir = 0;
+    public int $opa = 0;
+    public int $outline_stroke_opa = 0;
+    public int $decor = 0;
+    public int $flag = 0;
+    public int $text_local = 0;
+    public int $text_static = 0;
+    public int $has_bided = 0;
+    public lv_color_t $outline_stroke_color;
+    public int $outline_stroke_width = 0;
+}
+
+/**
  * lv_draw_mask_rect_dsc_t. The init call fills every property; a draw call copies them into a C struct made by the same init call.
  */
 final class lv_draw_mask_rect_dsc_t
@@ -273,6 +307,10 @@ function lv_draw_image(lv_layer_t $layer, lv_draw_image_dsc_t $dsc, lv_area_t $c
 
 /** Draws a layer made by lv_draw_layer_create() onto its parent; $dsc->src is not read. */
 function lv_draw_layer(lv_layer_t $layer, lv_draw_image_dsc_t $dsc, lv_area_t $coords): void {}
+
+function lv_draw_label_dsc_init(lv_draw_label_dsc_t $dsc): void {}
+
+function lv_draw_label(lv_layer_t $layer, lv_draw_label_dsc_t $dsc, lv_area_t $coords): void {}
 
 function lv_draw_mask_rect_dsc_init(lv_draw_mask_rect_dsc_t $dsc): void {}
 

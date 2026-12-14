@@ -18,11 +18,12 @@ if test "$PHP_LVGL" != "no"; then
   fi
 
   dnl LVGL's libpng and libjpeg-turbo decoders use the system's libpng and libjpeg. 1.6.0 is the
-  dnl libpng that has png_image_begin_read_from_memory, which lv_libpng.c calls.
-  PKG_CHECK_MODULES([LVGL_DEPS], [libpng >= 1.6.0 libjpeg])
+  dnl libpng that has png_image_begin_read_from_memory, which lv_libpng.c calls. Its FreeType font
+  dnl loader uses the system's FreeType.
+  PKG_CHECK_MODULES([LVGL_DEPS], [libpng >= 1.6.0 libjpeg freetype2])
 
   dnl The binding's own C, built with warnings.
-  LVGL_GLUE="src/lvgl.c src/runtime.c src/global.c src/core.c src/display.c src/area.c src/color.c src/draw.c src/draw_dsc.c src/draw_buf.c src/canvas.c src/vector.c"
+  LVGL_GLUE="src/lvgl.c src/runtime.c src/global.c src/core.c src/display.c src/area.c src/color.c src/draw.c src/draw_dsc.c src/draw_buf.c src/canvas.c src/vector.c src/font.c"
 
   dnl LVGL 9.6.0's C: every source outside the GPU renderers and the drivers; LVGL compiles out
   dnl what src/lvgl-config/lv_conf.h turns off. lib/lvgl is never edited.

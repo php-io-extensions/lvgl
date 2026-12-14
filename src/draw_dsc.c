@@ -518,6 +518,169 @@ void phplv_draw_image_dsc_out(zval *obj, const lv_draw_image_dsc_t *dsc)
 	phplv_draw_buf_src_out(obj, "bitmap_mask_src", dsc->bitmap_mask_src);
 }
 
+zend_class_entry *phplv_ce_lv_draw_label_dsc_t;
+
+/* A property of lv_draw_label_dsc_t or lv_draw_dsc_base_t, whose declared type PHP enforces on every
+ * assignment: its value, or NULL with PHP's own uninitialized-property Error pending. */
+static zval *phplv_label_prop(zval *obj, const char *name, zval *tmp)
+{
+	zval *value = zend_read_property(Z_OBJCE_P(obj), Z_OBJ_P(obj), name, strlen(name), false, tmp);
+
+	if (EG(exception)) {
+		return NULL;
+	}
+	ZVAL_DEREF(value);
+	return value;
+}
+
+/* The label's base, field by field: the fields lv_draw_dsc_base_t has PHP set. */
+static bool phplv_label_base_in(zval *obj, lv_draw_dsc_base_t *base)
+{
+	zend_long l;
+	zval tmp, *v;
+
+	if (!phplv_prop_long(obj, "part", &l)) return false;
+	base->part = l;
+	if (!phplv_prop_long(obj, "id1", &l)) return false;
+	base->id1 = l;
+	if (!phplv_prop_long(obj, "id2", &l)) return false;
+	base->id2 = l;
+	if (!phplv_prop_long(obj, "drop_shadow_ofs_x", &l)) return false;
+	base->drop_shadow_ofs_x = l;
+	if (!phplv_prop_long(obj, "drop_shadow_ofs_y", &l)) return false;
+	base->drop_shadow_ofs_y = l;
+	if ((v = phplv_label_prop(obj, "drop_shadow_color", &tmp)) == NULL || !phplv_color_in(v, &base->drop_shadow_color)) return false;
+	if (!phplv_prop_long(obj, "drop_shadow_opa", &l)) return false;
+	base->drop_shadow_opa = l;
+	if (!phplv_prop_long(obj, "drop_shadow_blur_radius", &l)) return false;
+	base->drop_shadow_blur_radius = l;
+	if (!phplv_prop_long(obj, "drop_shadow_quality", &l)) return false;
+	base->drop_shadow_quality = l;
+	return true;
+}
+
+/* $text, read as LVGL reads it: lv_draw_label() copies a text marked text_local into the draw task during the
+ * call; any other text LVGL keeps by pointer and reads after the call returns, so it is handed over as an
+ * interned copy that lives until the request ends, as an image path is. */
+static const char *phplv_label_text(zval *value, bool local)
+{
+	if (Z_TYPE_P(value) != IS_STRING) {
+		return NULL;
+	}
+	if (local) {
+		return Z_STRVAL_P(value);
+	}
+	return ZSTR_VAL(zend_new_interned_string(zend_string_copy(Z_STR_P(value))));
+}
+
+bool phplv_draw_label_dsc_in(zval *obj, lv_draw_label_dsc_t *dsc)
+{
+	zend_long l;
+	zval tmp, *v;
+
+	if ((v = phplv_label_prop(obj, "base", &tmp)) == NULL || !phplv_label_base_in(v, &dsc->base)) return false;
+	if (!phplv_prop_long(obj, "text_local", &l)) return false;
+	dsc->text_local = l;
+	if ((v = phplv_label_prop(obj, "text", &tmp)) == NULL) return false;
+	dsc->text = phplv_label_text(v, dsc->text_local != 0);
+	if ((v = phplv_label_prop(obj, "text_size", &tmp)) == NULL || !phplv_point_in(v, &dsc->text_size)) return false;
+	if ((v = phplv_label_prop(obj, "font", &tmp)) == NULL) return false;
+	dsc->font = Z_TYPE_P(v) == IS_OBJECT ? phplv_handle_ptr(v) : NULL;
+	if ((v = phplv_label_prop(obj, "color", &tmp)) == NULL || !phplv_color_in(v, &dsc->color)) return false;
+	if (!phplv_prop_long(obj, "line_space", &l)) return false;
+	dsc->line_space = l;
+	if (!phplv_prop_long(obj, "letter_space", &l)) return false;
+	dsc->letter_space = l;
+	if (!phplv_prop_long(obj, "ofs_x", &l)) return false;
+	dsc->ofs_x = l;
+	if (!phplv_prop_long(obj, "ofs_y", &l)) return false;
+	dsc->ofs_y = l;
+	if (!phplv_prop_long(obj, "rotation", &l)) return false;
+	dsc->rotation = l;
+	if (!phplv_prop_long(obj, "sel_start", &l)) return false;
+	dsc->sel_start = l;
+	if (!phplv_prop_long(obj, "sel_end", &l)) return false;
+	dsc->sel_end = l;
+	if ((v = phplv_label_prop(obj, "sel_color", &tmp)) == NULL || !phplv_color_in(v, &dsc->sel_color)) return false;
+	if ((v = phplv_label_prop(obj, "sel_bg_color", &tmp)) == NULL || !phplv_color_in(v, &dsc->sel_bg_color)) return false;
+	if (!phplv_prop_long(obj, "text_length", &l)) return false;
+	dsc->text_length = l;
+	if (!phplv_prop_long(obj, "align", &l)) return false;
+	dsc->align = l;
+	if (!phplv_prop_long(obj, "bidi_dir", &l)) return false;
+	dsc->bidi_dir = l;
+	if (!phplv_prop_long(obj, "opa", &l)) return false;
+	dsc->opa = l;
+	if (!phplv_prop_long(obj, "outline_stroke_opa", &l)) return false;
+	dsc->outline_stroke_opa = l;
+	if (!phplv_prop_long(obj, "decor", &l)) return false;
+	dsc->decor = l;
+	if (!phplv_prop_long(obj, "flag", &l)) return false;
+	dsc->flag = l;
+	if (!phplv_prop_long(obj, "text_static", &l)) return false;
+	dsc->text_static = l;
+	if (!phplv_prop_long(obj, "has_bided", &l)) return false;
+	dsc->has_bided = l;
+	if ((v = phplv_label_prop(obj, "outline_stroke_color", &tmp)) == NULL || !phplv_color_in(v, &dsc->outline_stroke_color)) return false;
+	if (!phplv_prop_long(obj, "outline_stroke_width", &l)) return false;
+	dsc->outline_stroke_width = l;
+	return true;
+}
+
+void phplv_draw_label_dsc_out(zval *obj, const lv_draw_label_dsc_t *dsc)
+{
+	zval sub;
+
+	object_init_ex(&sub, phplv_ce_lv_draw_dsc_base_t);
+	phplv_draw_dsc_base_out(&sub, &dsc->base);
+	phplv_set_zval(obj, "base", &sub);
+	zval_ptr_dtor(&sub);
+	if (dsc->text == NULL) {
+		ZVAL_NULL(&sub);
+	} else {
+		ZVAL_STRING(&sub, dsc->text);
+	}
+	phplv_set_zval(obj, "text", &sub);
+	zval_ptr_dtor(&sub);
+	phplv_point_new(&sub, &dsc->text_size);
+	phplv_set_zval(obj, "text_size", &sub);
+	zval_ptr_dtor(&sub);
+	/* The init call sets LVGL's default font. */
+	phplv_box(&sub, (void *) dsc->font, phplv_ce_lv_font_t);
+	phplv_set_zval(obj, "font", &sub);
+	zval_ptr_dtor(&sub);
+	phplv_color_new(&sub, dsc->color);
+	phplv_set_zval(obj, "color", &sub);
+	zval_ptr_dtor(&sub);
+	phplv_set_long(obj, "line_space", dsc->line_space);
+	phplv_set_long(obj, "letter_space", dsc->letter_space);
+	phplv_set_long(obj, "ofs_x", dsc->ofs_x);
+	phplv_set_long(obj, "ofs_y", dsc->ofs_y);
+	phplv_set_long(obj, "rotation", dsc->rotation);
+	phplv_set_long(obj, "sel_start", dsc->sel_start);
+	phplv_set_long(obj, "sel_end", dsc->sel_end);
+	phplv_color_new(&sub, dsc->sel_color);
+	phplv_set_zval(obj, "sel_color", &sub);
+	zval_ptr_dtor(&sub);
+	phplv_color_new(&sub, dsc->sel_bg_color);
+	phplv_set_zval(obj, "sel_bg_color", &sub);
+	zval_ptr_dtor(&sub);
+	phplv_set_long(obj, "text_length", dsc->text_length);
+	phplv_set_long(obj, "align", dsc->align);
+	phplv_set_long(obj, "bidi_dir", dsc->bidi_dir);
+	phplv_set_long(obj, "opa", dsc->opa);
+	phplv_set_long(obj, "outline_stroke_opa", dsc->outline_stroke_opa);
+	phplv_set_long(obj, "decor", dsc->decor);
+	phplv_set_long(obj, "flag", dsc->flag);
+	phplv_set_long(obj, "text_local", dsc->text_local);
+	phplv_set_long(obj, "text_static", dsc->text_static);
+	phplv_set_long(obj, "has_bided", dsc->has_bided);
+	phplv_color_new(&sub, dsc->outline_stroke_color);
+	phplv_set_zval(obj, "outline_stroke_color", &sub);
+	zval_ptr_dtor(&sub);
+	phplv_set_long(obj, "outline_stroke_width", dsc->outline_stroke_width);
+}
+
 zend_class_entry *phplv_ce_lv_draw_mask_rect_dsc_t;
 
 bool phplv_draw_mask_rect_dsc_in(zval *obj, lv_draw_mask_rect_dsc_t *dsc)

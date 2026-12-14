@@ -574,6 +574,43 @@ ZEND_FUNCTION(lv_draw_image)
 	PHPLV_THORVG_UNLOCK();
 }
 
+ZEND_FUNCTION(lv_draw_label_dsc_init)
+{
+	zval *dsc;
+	lv_draw_label_dsc_t c;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_label_dsc_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	lv_draw_label_dsc_init(&c);
+	phplv_draw_label_dsc_out(dsc, &c);
+}
+
+ZEND_FUNCTION(lv_draw_label)
+{
+	zval *layer, *dsc, *coords;
+	lv_layer_t *l;
+	lv_draw_label_dsc_t c;
+	lv_area_t a;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(layer, phplv_ce_lv_layer_t)
+		Z_PARAM_OBJECT_OF_CLASS(dsc, phplv_ce_lv_draw_label_dsc_t)
+		Z_PARAM_OBJECT_OF_CLASS(coords, phplv_ce_lv_area_t)
+	ZEND_PARSE_PARAMETERS_END();
+
+	l = phplv_handle_ptr(layer);
+	/* The C struct starts from LVGL's own init, which sets the fields PHP does not see. */
+	lv_draw_label_dsc_init(&c);
+	if (!phplv_draw_label_dsc_in(dsc, &c) || !phplv_area_in(coords, &a)) {
+		RETURN_THROWS();
+	}
+	PHPLV_THORVG_LOCK();
+	lv_draw_label(l, &c, &a);
+	PHPLV_THORVG_UNLOCK();
+}
+
 ZEND_FUNCTION(lv_draw_mask_rect_dsc_init)
 {
 	zval *dsc;
@@ -823,6 +860,8 @@ void phplv_register_draw(int module_number)
 	phplv_struct_setup(phplv_ce_lv_image_header_t);
 	phplv_ce_lv_image_decoder_dsc_t = register_class_lv_image_decoder_dsc_t();
 	phplv_handle_setup(phplv_ce_lv_image_decoder_dsc_t);
+	phplv_ce_lv_draw_label_dsc_t = register_class_lv_draw_label_dsc_t();
+	phplv_struct_setup(phplv_ce_lv_draw_label_dsc_t);
 	phplv_ce_lv_draw_mask_rect_dsc_t = register_class_lv_draw_mask_rect_dsc_t();
 	phplv_struct_setup(phplv_ce_lv_draw_mask_rect_dsc_t);
 	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);

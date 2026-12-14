@@ -6,7 +6,7 @@
 
 
 [![CI](https://img.shields.io/github/actions/workflow/status/php-io-extensions/lvgl/ci.yml?style=flat-square&label=CI)](https://github.com/php-io-extensions/lvgl/actions/workflows/ci.yml)
-[![LVGL API](https://img.shields.io/badge/LVGL_API-62.0%25_%28279%2F450%29-blue?style=flat-square)](SUPPORT.md)
+[![LVGL API](https://img.shields.io/badge/LVGL_API-62.8%25_%28300%2F478%29-blue?style=flat-square)](SUPPORT.md)
 [![Packagist](https://img.shields.io/packagist/v/php-io-extensions/lvgl?style=flat-square)](https://packagist.org/packages/php-io-extensions/lvgl)
 [![PHP](https://img.shields.io/packagist/dependency-v/php-io-extensions/lvgl/php?style=flat-square&label=PHP)](https://packagist.org/packages/php-io-extensions/lvgl)
 [![License](https://img.shields.io/github/license/php-io-extensions/lvgl?style=flat-square)](LICENSE)

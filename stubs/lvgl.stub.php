@@ -1313,3 +1313,151 @@ const LV_VECTOR_STROKE_JOIN_BEVEL = UNKNOWN;
  * @cvalue LV_VECTOR_STROKE_JOIN_ROUND
  */
 const LV_VECTOR_STROKE_JOIN_ROUND = UNKNOWN;
+
+/* lv_font_kerning_t */
+/**
+ * @var int
+ * @cvalue LV_FONT_KERNING_NORMAL
+ */
+const LV_FONT_KERNING_NORMAL = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_FONT_KERNING_NONE
+ */
+const LV_FONT_KERNING_NONE = UNKNOWN;
+
+/* lv_freetype_font_style_t */
+/**
+ * @var int
+ * @cvalue LV_FREETYPE_FONT_STYLE_NORMAL
+ */
+const LV_FREETYPE_FONT_STYLE_NORMAL = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_FREETYPE_FONT_STYLE_ITALIC
+ */
+const LV_FREETYPE_FONT_STYLE_ITALIC = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_FREETYPE_FONT_STYLE_BOLD
+ */
+const LV_FREETYPE_FONT_STYLE_BOLD = UNKNOWN;
+
+/* lv_freetype_font_render_mode_t */
+/**
+ * @var int
+ * @cvalue LV_FREETYPE_FONT_RENDER_MODE_BITMAP
+ */
+const LV_FREETYPE_FONT_RENDER_MODE_BITMAP = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_FREETYPE_FONT_RENDER_MODE_OUTLINE
+ */
+const LV_FREETYPE_FONT_RENDER_MODE_OUTLINE = UNKNOWN;
+
+/* The glyph count lv_init() starts FreeType with (lv_conf_internal.h). */
+/**
+ * @var int
+ * @cvalue LV_FREETYPE_CACHE_FT_GLYPH_CNT
+ */
+const LV_FREETYPE_CACHE_FT_GLYPH_CNT = UNKNOWN;
+
+/* lv_text_flag_t */
+/**
+ * @var int
+ * @cvalue LV_TEXT_FLAG_NONE
+ */
+const LV_TEXT_FLAG_NONE = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_TEXT_FLAG_EXPAND
+ */
+const LV_TEXT_FLAG_EXPAND = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_TEXT_FLAG_FIT
+ */
+const LV_TEXT_FLAG_FIT = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_TEXT_FLAG_BREAK_ALL
+ */
+const LV_TEXT_FLAG_BREAK_ALL = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_TEXT_FLAG_RECOLOR
+ */
+const LV_TEXT_FLAG_RECOLOR = UNKNOWN;
+
+/* lv_text_align_t */
+/**
+ * @var int
+ * @cvalue LV_TEXT_ALIGN_AUTO
+ */
+const LV_TEXT_ALIGN_AUTO = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_TEXT_ALIGN_LEFT
+ */
+const LV_TEXT_ALIGN_LEFT = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_TEXT_ALIGN_CENTER
+ */
+const LV_TEXT_ALIGN_CENTER = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_TEXT_ALIGN_RIGHT
+ */
+const LV_TEXT_ALIGN_RIGHT = UNKNOWN;
+
+/* lv_base_dir_t */
+/**
+ * @var int
+ * @cvalue LV_BASE_DIR_LTR
+ */
+const LV_BASE_DIR_LTR = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_BASE_DIR_RTL
+ */
+const LV_BASE_DIR_RTL = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_BASE_DIR_AUTO
+ */
+const LV_BASE_DIR_AUTO = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_BASE_DIR_NEUTRAL
+ */
+const LV_BASE_DIR_NEUTRAL = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_BASE_DIR_WEAK
+ */
+const LV_BASE_DIR_WEAK = UNKNOWN;
+
+/* lv_text_decor_t */
+/**
+ * @var int
+ * @cvalue LV_TEXT_DECOR_NONE
+ */
+const LV_TEXT_DECOR_NONE = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_TEXT_DECOR_UNDERLINE
+ */
+const LV_TEXT_DECOR_UNDERLINE = UNKNOWN;
+/**
+ * @var int
+ * @cvalue LV_TEXT_DECOR_STRIKETHROUGH
+ */
+const LV_TEXT_DECOR_STRIKETHROUGH = UNKNOWN;
+
+/* lv_draw_label_dsc_t's sel_start and sel_end for no selection */
+/**
+ * @var int
+ * @cvalue LV_DRAW_LABEL_NO_TXT_SEL
+ */
+const LV_DRAW_LABEL_NO_TXT_SEL = UNKNOWN;

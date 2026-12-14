@@ -4,7 +4,7 @@ okf_version: "0.2"
 
 # ext-lvgl
 
-1:1 PHP bindings of LVGL 9.6.0, compiled into the extension: displays drawn straight into caller memory with flush callbacks and partial refresh, the software renderer's draw calls, vector graphics through LVGL's internal ThorVG, draw buffers, colors, areas and the canvas widget. Version 0.11.0. Linux and macOS.
+1:1 PHP bindings of LVGL 9.6.0, compiled into the extension: displays drawn straight into caller memory with flush callbacks and partial refresh, the software renderer's draw calls, vector graphics through LVGL's internal ThorVG, draw buffers, colors, areas, the canvas widget, and fonts opened from files by LVGL's FreeType and TinyTTF loaders, drawn as labels. Version 0.11.0. Linux and macOS.
 
 # API
 
