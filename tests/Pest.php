@@ -7,12 +7,34 @@ if (! extension_loaded('lvgl')) {
 }
 
 /* LVGL is process state: every test starts from a fresh lv_init() and ends with lv_deinit(). */
-uses()->beforeEach(function (): void {
+pest()->beforeEach(function (): void {
     lv_init();
     lv_tick_set_cb(static fn (): int => 0);
 })->afterEach(function (): void {
     lv_deinit();
 })->in(__DIR__);
+
+/**
+ * An A8 canvas stores one byte per pixel. Use aligned rows so large inputs such as a font
+ * fit the draw buffer's 16-bit dimensions without padding between rows.
+ *
+ * @return array{lv_draw_buf_t, int} Keep the buffer alive while LVGL reads its address.
+ */
+function lvBytes(string $bytes): array
+{
+    $width = 1024;
+    $length = strlen($bytes);
+    $buffer = lv_draw_buf_create($width, intdiv($length + $width - 1, $width), LV_COLOR_FORMAT_A8, $width);
+    $canvas = lv_canvas_create(lv_screen_active());
+    lv_canvas_set_draw_buf($canvas, $buffer);
+    $color = lv_color_black();
+    for ($i = 0; $i < $length; $i++) {
+        lv_canvas_set_px($canvas, $i % $width, intdiv($i, $width), $color, ord($bytes[$i]));
+    }
+    lv_obj_delete($canvas);
+
+    return [$buffer, lv_draw_buf_goto_xy($buffer, 0, 0)];
+}
 
 function area(int $x1, int $y1, int $x2, int $y2): lv_area_t
 {

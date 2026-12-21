@@ -142,13 +142,8 @@ it('makes TinyTTF fonts from a file through the POSIX file system, kerned unless
 });
 
 it('makes TinyTTF fonts from a font held in memory, with and without a glyph cache', function (): void {
-    if (! extension_loaded('posi')) {
-        test()->markTestSkipped('the font bytes are put at an address with ext-posi, which is not loaded');
-    }
-
     $bytes = file_get_contents(systemFont());
-    $address = posi_mem_alloc(strlen($bytes));
-    posi_mem_write($address, $bytes);
+    [$buffer, $address] = lvBytes($bytes);
 
     try {
         foreach ([0, 1] as $cache_size) {
@@ -168,7 +163,7 @@ it('makes TinyTTF fonts from a font held in memory, with and without a glyph cac
 
         lv_tiny_ttf_destroy($font);
     } finally {
-        posi_mem_free($address);
+        lv_draw_buf_destroy($buffer);
     }
 });
 

@@ -45,3 +45,7 @@
 * **Lists**: a list copy is sized from what LVGL reads, zero past the list, so a count past a list passes through. `lv_grad_init_stops` returns without reading for a count below 2 or past `LV_GRADIENT_MAX_STOPS` (8 here). A negative point count is refused (site `lvgl-point-count`).
 * **Teardown**: a display sends events while it is deleted, so the PHP values of its event descriptors are freed after `lv_display_delete`. Request shutdown runs `lv_deinit` without calling PHP.
 * **Symbols**: only `get_module` is exported, so the ThorVG inside this module and ext-thorvg's never meet.
+
+## 2026-12-20
+
+* **0.12.0** adds APT and Homebrew tag dispatch, system dependency metadata and Pest 5. The font test now uses LVGL memory without ext-posi. Packed colors retain the same bits on 32-bit PHP. [Build and test](runbooks/build.md)

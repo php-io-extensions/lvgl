@@ -52,12 +52,12 @@ static zend_object *phplv_matrix_create(zend_class_entry *ce)
 
 static lv_matrix_t *phplv_matrix_ptr(zval *obj)
 {
-	return &((phplv_matrix *) ((char *) Z_OBJ_P(obj) - XtOffsetOf(phplv_matrix, std)))->matrix;
+	return &((phplv_matrix *) ((char *) Z_OBJ_P(obj) - offsetof(phplv_matrix, std)))->matrix;
 }
 
 static lv_matrix_t *phplv_matrix_of(zend_object *obj)
 {
-	return &((phplv_matrix *) ((char *) obj - XtOffsetOf(phplv_matrix, std)))->matrix;
+	return &((phplv_matrix *) ((char *) obj - offsetof(phplv_matrix, std)))->matrix;
 }
 
 /* $m: the struct's field, m[3][3], as a list of nine floats in its own order. The struct is what LVGL reads;
@@ -1322,7 +1322,7 @@ void phplv_register_vector(int module_number)
 	phplv_struct_setup(phplv_ce_lv_grad_stop_t);
 	phplv_ce_lv_matrix_t = register_class_lv_matrix_t();
 	memcpy(&phplv_matrix_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-	phplv_matrix_handlers.offset = XtOffsetOf(phplv_matrix, std);
+	phplv_matrix_handlers.offset = offsetof(phplv_matrix, std);
 	phplv_matrix_handlers.clone_obj = NULL;
 	phplv_matrix_handlers.read_property = phplv_matrix_read_property;
 	phplv_matrix_handlers.write_property = phplv_matrix_write_property;

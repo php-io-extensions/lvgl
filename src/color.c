@@ -110,7 +110,7 @@ static zend_object *phplv_grad_create(zend_class_entry *ce)
 
 lv_grad_dsc_t *phplv_grad_ptr(zval *obj)
 {
-	return &((phplv_grad *) ((char *) Z_OBJ_P(obj) - XtOffsetOf(phplv_grad, std)))->grad;
+	return &((phplv_grad *) ((char *) Z_OBJ_P(obj) - offsetof(phplv_grad, std)))->grad;
 }
 
 void phplv_grad_new(zval *rv, const lv_grad_dsc_t *in)
@@ -807,7 +807,7 @@ void phplv_register_color(int module_number)
 	phplv_struct_setup(phplv_ce_lv_color_hsv_t);
 	phplv_ce_lv_grad_dsc_t = register_class_lv_grad_dsc_t();
 	memcpy(&phplv_grad_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-	phplv_grad_handlers.offset = XtOffsetOf(phplv_grad, std);
+	phplv_grad_handlers.offset = offsetof(phplv_grad, std);
 	phplv_grad_handlers.clone_obj = NULL;
 	phplv_ce_lv_grad_dsc_t->create_object = phplv_grad_create;
 	phplv_ce_lv_grad_dsc_t->default_object_handlers = &phplv_grad_handlers;

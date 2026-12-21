@@ -53,7 +53,7 @@ void phplv_handle_setup(zend_class_entry *ce)
 
 	if (!ready) {
 		memcpy(&phplv_handle_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-		phplv_handle_handlers.offset = XtOffsetOf(phplv_handle, std);
+		phplv_handle_handlers.offset = offsetof(phplv_handle, std);
 		phplv_handle_handlers.free_obj = phplv_free_object;
 		phplv_handle_handlers.clone_obj = NULL;
 		ready = true;

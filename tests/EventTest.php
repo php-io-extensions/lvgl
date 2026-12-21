@@ -51,6 +51,16 @@ it('stops calling a callable once its descriptor is removed', function (): void 
         ->and($dsc->pointer())->toBe(0);
 });
 
+it('releases a display callback when its event index is removed', function (): void {
+    $display = lv_display_create(32, 32);
+    $index = lv_display_get_event_count($display);
+    $descriptor = lv_display_add_event_cb($display, static function (): void {}, LV_EVENT_SIZE_CHANGED, null);
+
+    expect(lv_display_remove_event($display, $index))->toBeTrue()
+        ->and($descriptor->pointer())->toBe(0)
+        ->and(lv_display_get_event_count($display))->toBe($index);
+});
+
 it('runs a delete callable and then releases the object and its descriptors', function (): void {
     lv_display_create(32, 32);
     $obj = lv_obj_create(lv_screen_active());

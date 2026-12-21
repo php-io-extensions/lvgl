@@ -2,32 +2,9 @@
 
 declare(strict_types=1);
 
-/**
- * Bytes written into LVGL-owned memory through an ARGB8888 canvas, four a pixel in B, G, R, A order. Returns
- * the buffer (keep it alive) and its address.
- *
- * @return array{lv_draw_buf_t, int}
- */
-function lvBytes(string $bytes): array
-{
-    $pixels = intdiv(strlen($bytes) + 3, 4);
-    $bytes = str_pad($bytes, $pixels * 4, "\0");
-    $buffer = lv_draw_buf_create($pixels, 1, LV_COLOR_FORMAT_ARGB8888, 0);
-    $canvas = lv_canvas_create(lv_screen_active());
-    lv_canvas_set_draw_buf($canvas, $buffer);
-    foreach (str_split($bytes, 4) as $x => $pixel) {
-        lv_canvas_set_px($canvas, $x, 0, lv_color_make(ord($pixel[2]), ord($pixel[1]), ord($pixel[0])), ord($pixel[3]));
-    }
-
-    return [$buffer, lv_draw_buf_goto_xy($buffer, 0, 0)];
-}
-
 beforeEach(function (): void {
-    lv_init();
     lv_display_create(8, 8);
 });
-
-afterEach(fn () => lv_deinit());
 
 it('appends a path from memory with LVGL\'s own calls', function (): void {
     [$kindsBuffer, $kinds] = lvBytes('MLQCZ');

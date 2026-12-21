@@ -132,7 +132,7 @@ it('converts 1-bit pixels to ARGB8888 between addresses', function (): void {
     $out = lv_draw_buf_create(8, 1, LV_COLOR_FORMAT_ARGB8888, 0);
 
     // 0xF0: the first four pixels are index 1, the last four index 0.
-    lv_draw_i1_to_argb8888(lv_draw_buf_goto_xy($i1, 0, 0), lv_draw_buf_goto_xy($out, 0, 0), 8, 1, 1, 32, 0xFF000000, 0xFFFFFFFF);
+    lv_draw_i1_to_argb8888(lv_draw_buf_goto_xy($i1, 0, 0), lv_draw_buf_goto_xy($out, 0, 0), 8, 1, 1, 32, 0xFF << 24, (0xFF << 24) | 0xFFFFFF);
 
     expect(pixel($out, 0, 0))->toBe([255, 255, 255, 255])
         ->and(pixel($out, 7, 0))->toBe([0, 0, 0, 255]);

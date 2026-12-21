@@ -5,7 +5,7 @@ description: Release and probe builds on macOS and Linux, the NULL sweep, and th
 resource: install-macos.sh
 tags: [lvgl, build]
 status: draft
-generated: { by: claude/opus-5.5, at: 2026-12-13T13:00:00-05:00 }
+generated: { by: claude/opus-5.5, at: 2026-12-20T20:55:00-05:00 }
 sources:
   - id: mac
     resource: install-macos.sh
@@ -29,6 +29,10 @@ Linux arm64 (a Raspberry Pi panel host on 64-bit Raspberry Pi OS or Debian trixi
 5. For the suite on the host: `composer install`, then `XDEBUG_MODE=off php -d memory_limit=128M vendor/bin/pest`.
 
 Probe build: `LVGL_CONFIGURE=--enable-lvgl-probes bash install-macos.sh /opt/homebrew/opt/php@8.4/bin/php`. Run `tests/Probes` (macOS runs the children under libgmalloc) and, after adding a function that takes a handle, `php84 tools/sweep.php --one <name>`; then reinstall the release build. Never ship a probe build.
+
+Pushing a `v*` tag dispatches builds to `php-io-extensions/apt` and `php-io-extensions/homebrew-tap`. The package builders read `extra.venusian.system` in `composer.json` for build dependencies and derive runtime dependencies from the linked module.
+
+The Pest 5 suite uses DejaVu Sans on Linux (`fonts-dejavu-core`, test only) and Arial on macOS. The in-memory font and path tests use an A8 draw buffer for native bytes. Packed ARGB values use shifts so the high byte stays in an integer on armhf.
 
 Tests: `composer install`, then `XDEBUG_MODE=off php84 -d memory_limit=128M vendor/bin/pest` and the same with `zhp`. Gate a commit on the exit code. `php84 scripts/support.php --check` confirms SUPPORT.md and the README badge are current.
 

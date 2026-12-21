@@ -55,7 +55,7 @@ it('makes, mixes and converts colors as LVGL does', function (): void {
     $c = lv_color_hex(0x336699);
 
     expect([$c->red, $c->green, $c->blue])->toBe([0x33, 0x66, 0x99])
-        ->and(lv_color_to_u32($c))->toBe(0xFF336699)
+        ->and(lv_color_to_u32($c))->toBe((0xFF << 24) | 0x336699)
         ->and(lv_color_to_int($c))->toBe(0x336699)
         ->and(lv_color_eq($c, lv_color_make(0x33, 0x66, 0x99)))->toBeTrue()
         ->and(lv_color_to_u16(lv_color_hex(0xFF0000)))->toBe(0xF800)

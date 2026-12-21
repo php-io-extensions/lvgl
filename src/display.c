@@ -120,9 +120,10 @@ ZEND_FUNCTION(lv_display_remove_event)
 	d = phplv_handle_ptr(disp);
 	/* LVGL answers NULL for an index past the list and false from its removal. The descriptor is freed by
 	 * the removal, so its PHP values are taken first. */
-	dsc = index >= 0 && index <= UINT32_MAX ? lv_display_get_event_dsc(d, (uint32_t) index) : NULL;
+	uint32_t event_index = (uint32_t) index;
+	dsc = lv_display_get_event_dsc(d, event_index);
 	data = phplv_event_data_take(dsc);
-	removed = lv_display_remove_event(d, (uint32_t) index);
+	removed = lv_display_remove_event(d, event_index);
 	if (removed) {
 		phplv_release_ptr(dsc, phplv_ce_lv_event_dsc_t);
 		phplv_event_data_free(data);

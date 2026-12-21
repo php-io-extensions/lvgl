@@ -12,8 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
-        php: ['8.4', '8.5']
+        os: [ubuntu-24.04, macos-15, macos-26]
+        php: ['8.4', '8.5', '8.6']
         ts: [nts, zts]
 
     steps:
@@ -26,6 +26,16 @@ jobs:
           tools: composer
         env:
           phpts: ${{ matrix.ts == 'zts' && 'ts' || 'nts' }}
+
+      - name: Install image and font libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libpng-dev libjpeg-dev libfreetype-dev fonts-dejavu-core
+
+      - name: Install image and font libraries (macOS)
+        if: runner.os == 'macOS'
+        run: brew install pkgconf libpng jpeg-turbo freetype
 
       - name: Build
         # LVGL 9.6.0 and its internal ThorVG are vendored under lib/lvgl/ and compiled into the module.
@@ -43,8 +53,11 @@ jobs:
         run: php scripts/support.php --check
 
       - name: Test
+        env:
+          XDEBUG_MODE: 'off'
         run: |
-          composer install --no-interaction --no-progress
           mkdir -p "$RUNNER_TEMP/php-ini"
           echo "extension=$PWD/modules/lvgl.so" > "$RUNNER_TEMP/php-ini/lvgl.ini"
-          PHP_INI_SCAN_DIR=":$RUNNER_TEMP/php-ini" php -d memory_limit=128M vendor/bin/pest --ci
+          export PHP_INI_SCAN_DIR=":$RUNNER_TEMP/php-ini"
+          composer install --no-interaction --no-progress
+          php -d memory_limit=128M vendor/bin/pest --ci

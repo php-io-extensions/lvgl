@@ -5,6 +5,7 @@
 # include "config.h"
 #endif
 
+#include <stddef.h>
 #include "php.h"
 #include "php_lvgl.h"
 #include "lvgl.h"
@@ -50,7 +51,7 @@ typedef struct {
 
 static zend_always_inline phplv_handle *phplv_handle_from(zend_object *obj)
 {
-	return (phplv_handle *) ((char *) obj - XtOffsetOf(phplv_handle, std));
+	return (phplv_handle *) ((char *) obj - offsetof(phplv_handle, std));
 }
 
 /* Handle class setup: object layout, no clone, not serializable, final. */

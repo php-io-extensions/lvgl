@@ -78,22 +78,36 @@ To draw into memory with no display refresh at all, put a canvas over a draw buf
 | OS | Linux or macOS. `composer.json` lists those two families. |
 | PHP | 8.4 or newer, NTS or ZTS. |
 | Extensions | None. |
-| Libraries | None at run time. LVGL 9.6.0 and its internal ThorVG are vendored under [`lib/lvgl`](lib/lvgl) and compiled into the module, configured by [`src/lvgl-config/lv_conf.h`](src/lvgl-config/lv_conf.h). |
+| Libraries | libpng 1.6+, libjpeg and FreeType. LVGL 9.6.0 and its internal ThorVG are vendored under [`lib/lvgl`](lib/lvgl) and compiled into the module, configured by [`src/lvgl-config/lv_conf.h`](src/lvgl-config/lv_conf.h). |
 
 To build it you need a C and C++ compiler and the development files of the PHP you intend to load it into:
 
 ```bash
 # Debian, Ubuntu, Raspberry Pi OS
-sudo apt install build-essential php8.4-dev
+sudo apt install build-essential php8.4-dev pkg-config libpng-dev libjpeg-dev libfreetype-dev
 
 # macOS: Xcode Command Line Tools, and Homebrew's PHP ships phpize and php-config
 xcode-select --install
-brew install php@8.4
+brew install php@8.4 pkgconf libpng jpeg-turbo freetype
 ```
 
 ## Installation
 
-### With PHP PIE (recommended)
+### With APT or Homebrew
+
+Once the release is published, follow the [APT repository setup](https://github.com/php-io-extensions/apt#install) or [Homebrew tap setup](https://github.com/php-io-extensions/homebrew-tap#install) for your PHP. For example, with PHP 8.4 run the command for your platform.
+
+```bash
+# Debian or Ubuntu
+sudo apt install php8.4-lvgl
+
+# macOS on Apple silicon
+brew install php-io-extensions/tap/php8.4-lvgl
+```
+
+Use `php8.4-zts-lvgl` for thread-safe PHP. Both package managers install missing shared libraries and enable the module. Building from source requires the development files listed above.
+
+### With PHP PIE
 
 [PIE](https://github.com/php/pie) is the PHP Foundation's installer for extensions. It downloads the tagged source from Packagist, builds it against the PHP on your `PATH`, installs the module and enables it. `sudo` where your PHP's extension directory is root-owned, as on Debian; not on a Homebrew Mac:
 
@@ -137,7 +151,7 @@ $ php --ri lvgl
 lvgl
 
 lvgl support => enabled
-Version => 0.11.0
+Version => 0.12.0
 LVGL => 9.6.0
 LVGL commit => 80ca777e37a2b176770726a02e07a6fb79ef0b39
 ```
@@ -217,7 +231,7 @@ Point your agent at the repo and it has the same context the maintainer has. Poi
 
 ## Running the test suite
 
-The suite is Pest v4: displays in DIRECT and PARTIAL modes, the flush area and address, a refresh that flushes only the invalidated area and one that flushes nothing, RGB565 output, the invalidation event, a throwing flush, events, deletion, draw calls and vectors on a canvas read back pixel by pixel, draw buffers, areas, colors, and the coverage script. Build the module, then enable it through an ini scan directory rather than `-d`, so the child processes the probe tests start load it too:
+The Pest 5 suite checks display refresh, events, drawing, image decoding, fonts and API coverage. Install `fonts-dejavu-core` on Linux. On macOS the font tests use Arial. The tests use LVGL draw buffers for native memory, including the font data.
 
 ```bash
 git clone https://github.com/php-io-extensions/lvgl.git
@@ -229,13 +243,9 @@ echo "extension=$PWD/modules/lvgl.so" > /tmp/lvgl-ini/30-lvgl.ini
 PHP_INI_SCAN_DIR=":/tmp/lvgl-ini" php -d memory_limit=128M vendor/bin/pest
 ```
 
-```console
-Tests:    3 skipped, 46 passed
-```
+Release builds skip the six tests in [`tests/Probes`](tests/Probes) because they run only against a probe build (`./configure --enable-lvgl --enable-lvgl-probes`, or `LVGL_CONFIGURE=--enable-lvgl-probes ./install-macos.sh`), which can turn each refusal off to show the crash it prevents. On macOS the probes run their child processes under libgmalloc; the point-count probe needs its guard pages and skips on Linux. Never install a probe build for use.
 
-The three skipped tests are in [`tests/Probes`](tests/Probes): they run only against a probe build (`./configure --enable-lvgl --enable-lvgl-probes`, or `LVGL_CONFIGURE=--enable-lvgl-probes ./install-macos.sh`), which can turn each refusal off to show the crash it prevents. On macOS the probes run their child processes under libgmalloc; the point-count probe needs its guard pages and skips on Linux. Never install a probe build for use.
-
-The leading `:` keeps your PHP's own scan directory and adds the second one. If that PHP already loads an installed `lvgl.so`, the suite warns `Module "lvgl" is already loaded` and tests the installed one instead. A module only loads in the PHP whose `phpize` built it: for Homebrew's ZTS build, run `phpize` and pass `--with-php-config` from `/opt/homebrew/opt/php@8.4-zts/bin`. Set `XDEBUG_MODE=off` for any timing you intend to read.
+The leading `:` keeps your PHP's own scan directory and adds the second one. If that PHP already loads an installed `lvgl.so`, the suite warns `Module "lvgl" is already loaded` and tests the installed one instead. A module only loads in the PHP whose `phpize` built it: for Homebrew's ZTS build, run `phpize` and pass `--with-php-config` from `/opt/homebrew/opt/php@8.4-zts/bin`.
 
 ## Contributing
 

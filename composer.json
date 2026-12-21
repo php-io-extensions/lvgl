@@ -21,7 +21,7 @@
         "php": ">=8.4"
     },
     "require-dev": {
-        "pestphp/pest": "^4.0"
+        "pestphp/pest": "^5.0"
     },
     "config": {
         "allow-plugins": {
@@ -30,7 +30,28 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.11.x-dev"
+            "dev-main": "0.12.x-dev"
+        },
+        "venusian": {
+            "system": {
+                "apt": {
+                    "build": [
+                        "libpng-dev",
+                        "libjpeg-dev",
+                        "libfreetype-dev"
+                    ],
+                    "test": [
+                        "fonts-dejavu-core"
+                    ]
+                },
+                "brew": {
+                    "build": [
+                        "libpng",
+                        "jpeg-turbo",
+                        "freetype"
+                    ]
+                }
+            }
         }
     },
     "php-ext": {
