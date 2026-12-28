@@ -369,8 +369,15 @@ if test "$PHP_LVGL" != "no"; then
   for lvgl_src in $LVGL_C $LVGL_CXX; do
     PHP_ADD_BUILD_DIR([$ext_builddir/$(dirname $lvgl_src)])
   done
-  PHP_ADD_SOURCES_X([PHP_EXT_DIR([lvgl])], [$LVGL_C], [$LVGL_INC -O2 -w], [shared_objects_lvgl], [yes])
-  PHP_ADD_SOURCES_X([PHP_EXT_DIR([lvgl])], [$LVGL_CXX], [$LVGL_INC -std=c++14 -O2 -fno-exceptions -fno-rtti -w], [shared_objects_lvgl], [yes])
+  dnl Built as a module, LVGL's sources are the module's objects. Compiled into PHP, they are
+  dnl PHP's own, or the binary links the glue with no LVGL behind it.
+  if test "$ext_shared" = "yes"; then
+    PHP_ADD_SOURCES_X([PHP_EXT_DIR([lvgl])], [$LVGL_C], [$LVGL_INC -O2 -w], [shared_objects_lvgl], [yes])
+    PHP_ADD_SOURCES_X([PHP_EXT_DIR([lvgl])], [$LVGL_CXX], [$LVGL_INC -std=c++14 -O2 -fno-exceptions -fno-rtti -w], [shared_objects_lvgl], [yes])
+  else
+    PHP_ADD_SOURCES_X([PHP_EXT_DIR([lvgl])], [$LVGL_C], [$LVGL_INC -O2 -w], [PHP_GLOBAL_OBJS])
+    PHP_ADD_SOURCES_X([PHP_EXT_DIR([lvgl])], [$LVGL_CXX], [$LVGL_INC -std=c++14 -O2 -fno-exceptions -fno-rtti -w], [PHP_GLOBAL_OBJS])
+  fi
 
   dnl Export get_module only: LVGL and its ThorVG stay local, so another ThorVG in the process
   dnl (ext-thorvg's) can neither take this binding's calls nor be taken by them.

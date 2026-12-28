@@ -151,7 +151,7 @@ $ php --ri lvgl
 lvgl
 
 lvgl support => enabled
-Version => 0.12.0
+Version => 0.12.1
 LVGL => 9.6.0
 LVGL commit => 80ca777e37a2b176770726a02e07a6fb79ef0b39
 ```
@@ -249,7 +249,7 @@ The leading `:` keeps your PHP's own scan directory and adds the second one. If 
 
 ## Contributing
 
-Open an issue first for anything beyond a typo. Pull requests change a stub in `stubs/` and the C under `src/` together, regenerate the `*_arginfo.h` files with gen_stub, regenerate [SUPPORT.md](SUPPORT.md) and the API badge with `php scripts/support.php`, and add a Pest test for the behavior. A function that takes a handle is swept for NULL with `tools/sweep.php` on a probe build, and a new refusal needs a probe test that shows the crash it prevents. CI must be green on every cell of the matrix, NTS and ZTS alike. Read [`AGENTS.md`](AGENTS.md) for the rules the code follows.
+Open an issue first for anything beyond a typo. Pull requests change a stub in `stubs/` and the C under `src/` together, regenerate the `*_arginfo.h` files with gen_stub, regenerate [SUPPORT.md](SUPPORT.md) and the API badge with `php scripts/support.php`, and add a Pest test for the behavior. A function that takes a handle is swept for NULL with `tools/sweep.php` on a probe build, and a new refusal needs a probe test that shows the crash it prevents. CI must be green on every system it runs, NTS and ZTS alike. Read [`AGENTS.md`](AGENTS.md) for the rules the code follows.
 
 ## Security
 

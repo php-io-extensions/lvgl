@@ -49,3 +49,7 @@
 ## 2026-12-20
 
 * **0.12.0** adds APT and Homebrew tag dispatch, system dependency metadata and Pest 5. The font test now uses LVGL memory without ext-posi. Packed colors retain the same bits on 32-bit PHP. [Build and test](runbooks/build.md)
+
+## 2026-12-28
+
+* **0.12.1** builds when the extension is compiled into PHP: `config.m4` adds LVGL's own sources as PHP's objects there. CI is one job per system (Sequoia, Tahoe, Golden Gate, and Trixie, Noble and Resolute on x86, Arm64 and 32-bit ARM), with every PHP inside it and the probe tests on a probe build. [Build and test](runbooks/build.md)

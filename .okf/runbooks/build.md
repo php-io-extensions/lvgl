@@ -36,4 +36,6 @@ The Pest 5 suite uses DejaVu Sans on Linux (`fonts-dejavu-core`, test only) and 
 
 Tests: `composer install`, then `XDEBUG_MODE=off php84 -d memory_limit=128M vendor/bin/pest` and the same with `zhp`. Gate a commit on the exit code. `php84 scripts/support.php --check` confirms SUPPORT.md and the README badge are current.
 
+CI (`.github/workflows/ci.yml`) runs one job per system: `.github/scripts/cells.sh` on Sequoia, Tahoe and Golden Gate, `linux-cells.sh` in a container of each of Trixie, Noble and Resolute on x86, Arm64 and 32-bit ARM. Each job also checks the support list and runs `tests/Probes` on a probe build of its first PHP. A pushed tag starts no suite.
+
 [^mac]: macOS installer
